@@ -99,6 +99,7 @@ export class TransferOperation extends BaseOperation<TransferOptions> {
     async schedule(options: ScheduleTransferOptions) {
         const { payerAccountId, adminKey, scheduleMemo, ...transferOptions } =
             options;
+
         return await this.scheduleRun(transferOptions, {
             payerAccountId,
             adminKey,
