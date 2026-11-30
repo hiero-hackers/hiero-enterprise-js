@@ -538,6 +538,29 @@ describe("HieroContext", () => {
                 "onAfterTransaction listener threw for AccountService.createAccount: listener bug",
             );
         });
+
+        it("warns through console.warn when process has no emitWarning (React Native)", async () => {
+            const warn = vi
+                .spyOn(console, "warn")
+                .mockImplementation(() => undefined);
+            const ctx = create(validConfig);
+            ctx.addTransactionListener({
+                onAfterTransaction: () => {
+                    throw new Error("listener bug");
+                },
+            });
+
+            vi.stubGlobal("process", { env: {} });
+            try {
+                await ctx.emitAfterTransaction(event);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+
+            expect(warn).toHaveBeenCalledWith(
+                "onAfterTransaction listener threw for AccountService.createAccount: listener bug",
+            );
+        });
     });
 
     describe("SDK Tuning", () => {

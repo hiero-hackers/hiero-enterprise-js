@@ -160,8 +160,8 @@ function reportListenerError(
 ): void {
     const message = `${hook} listener threw for ${event.serviceName}.${event.methodName}: ${describeError(error)}`;
 
-    // Browsers and React Native have no `process`.
-    if (globalThis.process === undefined) {
+    // Browsers have no `process`; React Native's has only `env`.
+    if (typeof globalThis.process?.emitWarning !== "function") {
         console.warn(message);
 
         return;

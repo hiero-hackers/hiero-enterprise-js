@@ -13,7 +13,7 @@ A JSON-RPC server that lets the shared [Hiero SDK TCK](https://github.com/hiero-
 - Network: `getTransactionReceipt`, `getAddressBook`.
 - Token: `createToken`, `updateToken`, `deleteToken`, `updateTokenFeeSchedule`, `associateToken`, `dissociateToken`, `freezeToken`, `unfreezeToken`, `pauseToken`, `unpauseToken`, `grantTokenKyc`, `revokeTokenKyc`, `mintToken`, `burnToken`, `wipeToken`, `airdropToken`, `claimToken`, `cancelAirdrop`, `rejectToken`, `getTokenInfo`, `getTokenNftInfo`, `getMirrorNodeTokenBalance`.
 
-Requests core can't express (for example a custom `transactionId`, or a multi-leg `transferCrypto`) answer with the TCK's `NOT_IMPLEMENTED` result, so the TCK skips those tests; the adapter logs each one. Methods it doesn't register are skipped too.
+Requests core can't express (for example an `approved` leg in `airdropToken`, or a schedule `expirationTime`) answer with the TCK's `NOT_IMPLEMENTED` result, so the TCK skips those tests; the adapter logs each one. Methods it doesn't register are skipped too.
 
 ## Run it
 
@@ -33,3 +33,45 @@ Requests core can't express (for example a custom `transactionId`, or a multi-le
 `.github/workflows/tck.yml` runs every TCK folder on every pull request that touches more than the mirror package or Markdown, on every push to `main` and on demand, one job per folder: each builds core, starts this adapter and a Solo network on the TCK's default ports, then runs the TCK's own action (`hiero-ledger/hiero-sdk-tck`, pinned to a release commit) on its folder. The job summary has the counts and the mochawesome report is uploaded as `tck-report-<folder>`.
 
 The TCK action fails on any failure, so the job decides with `.github/scripts/check-tck-results.mjs`: it fails on a failure that isn't listed under its folder in [`known-differences.json`](known-differences.json), and on a listed test that no longer fails. The list holds the tests core answers differently on purpose, such as rejecting a zero-amount transfer, each with the reason. Add a test there only for a deliberate difference; fix core for anything else.
+
+## Skipped tests
+
+The adapter answers `notSupported(...)` when core can't express a request, and the TCK skips that test instead of failing it. Each skip is logged in the adapter's output ("In CI" prints it in the last step of the job). These are all the reasons on `main`, by file in [`methods/`](methods); `common.ts` applies to every method that takes `commonTransactionParams`.
+
+`common.ts`
+
+- A custom `transactionId`: the adapter doesn't map it onto core's `payer` and `transactionId` options yet ([#453](https://github.com/hiero-hackers/hiero-enterprise-js/issues/453)).
+- A `null` signer key: a cleanup hook sends it when the setup that made the key was skipped, so there is nothing to sign with.
+
+`account.ts`
+
+- `transferCrypto` with approved (allowance) legs, or anything other than one two-leg HBAR or token transfer or one NFT transfer: core's transfer methods build one two-leg transfer and can't send several parties, mixed assets or approved legs ([#382](https://github.com/hiero-hackers/hiero-enterprise-js/issues/382)).
+- `approveAllowance` mixing HBAR, token and NFT allowances: core's allowance methods each take one kind.
+
+`token.ts`
+
+- `associateToken` with no tokens or more than one: core associates one token per transaction ([#383](https://github.com/hiero-hackers/hiero-enterprise-js/issues/383)).
+- `dissociateToken` with no tokens: core requires at least one token ID, and the TCK expects the network to accept an empty list.
+- `createToken` for an NFT with decimals or an initial supply: core's NFT options fix both at 0.
+- `getCost` on `getTokenInfo` and `getTokenNftInfo`: core's queries have no cost-only mode.
+
+`airdrop.ts`
+
+- `airdropToken` with approved legs, or beyond one sender and one receiver: same gap as multi-party and approved transfers ([#382](https://github.com/hiero-hackers/hiero-enterprise-js/issues/382)).
+- `rejectToken` with several signers: core's reject flow takes a single owner key.
+
+`schedule.ts`
+
+- Scheduling anything but a balanced two-leg HBAR `transferCrypto`, `mintToken`, `burnToken` or `createTopic`: the adapter doesn't map the other transaction types.
+- A schedule without a scheduled transaction, with an `expirationTime`, or with `waitForExpiry`: core's schedule options have no such fields.
+- `getCost` on `getScheduleInfo`: core's queries have no cost-only mode.
+
+`contract.ts`
+
+- `permanentRemoval` on `deleteContract`: core's delete options don't have it.
+
+`file.ts` and `topic.ts`
+
+- `getCost` on `getFileInfo` and `getTopicInfo`: core's queries have no cost-only mode.
+
+Pull requests [#466](https://github.com/hiero-hackers/hiero-enterprise-js/pull/466) (several tokens in `associateToken`) and [#467](https://github.com/hiero-hackers/hiero-enterprise-js/pull/467) (multi-party and approved `transferCrypto`, custom `transactionId`) remove the skips for those cases once merged; the others stay. Where no issue is linked, none tracks the gap.

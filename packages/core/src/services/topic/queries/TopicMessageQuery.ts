@@ -150,8 +150,8 @@ export class TopicMessageQuery {
 
         const warning = `Subscription to topic ${options.topicId.toString()} failed: ${hieroError.message}`;
 
-        // Browsers and React Native have no `process`.
-        if (globalThis.process === undefined) {
+        // Browsers have no `process`; React Native's has only `env`.
+        if (typeof globalThis.process?.emitWarning !== "function") {
             console.warn(warning);
 
             return;
