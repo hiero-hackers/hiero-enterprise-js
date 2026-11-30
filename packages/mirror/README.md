@@ -38,6 +38,18 @@ import { createMirrorNodeClient } from "@hiero-hackers/enterprise-mirror";
 const mirror = createMirrorNodeClient();
 ```
 
+## Browsers and React Native
+
+Nothing extra to install or polyfill: the client only needs `fetch`. Pass the config, since there is no environment to read:
+
+```ts
+const mirror = createMirrorNodeClient({ network: "testnet" });
+// or a local Solo mirror node
+const local = createMirrorNodeClient({ mirrorNodeUrl: "http://localhost:38081" });
+```
+
+Without a config, `createMirrorNodeClient()` throws `CONFIG_INVALID`. The whole package bundles to about 46 kB minified (13 kB gzipped). The [Vite sample](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/vite-sample) and the [Expo sample](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/expo-sample) read balances with it.
+
 ## Repositories
 
 | Repository | Covers |

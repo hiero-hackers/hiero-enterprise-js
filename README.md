@@ -30,10 +30,17 @@ Use them together or on their own.
 
 ### Browsers and React Native
 
-- Each package ships one ESM and one CommonJS build that works on every platform. Core leaves `@hiero-ledger/sdk` to your app, so your bundler picks the SDK's own browser or React Native build.
-- Environment variables are read only on Node.js. Elsewhere, pass a config object: `new HieroContext({ ... })` or `createMirrorNodeClient({ ... })`. Without one they throw `CONFIG_INVALID`.
-- React Native needs the SDK's own setup, such as `react-native-get-random-values`. See the SDK's [React Native guide](https://github.com/hiero-ledger/hiero-sdk-js#react-native-support).
-- Users can read code that runs in their browser or on their phone. Don't put a key there that they shouldn't have, such as a shared operator key.
+| Package | Node.js 18+ | Browsers | React Native |
+|---|---|---|---|
+| `enterprise-core` | ✓ gRPC | ✓ gRPC-web, through the SDK's `WebClient` | ✓ gRPC-web, through the SDK's `NativeClient`, with `react-native-get-random-values` |
+| `enterprise-mirror` | ✓ `fetch` | ✓ `fetch` | ✓ `fetch` |
+
+- Each package ships one ESM and one CommonJS build for every platform. Core leaves `@hiero-ledger/sdk` to your app, so your bundler picks the SDK's own browser or React Native build.
+- Environment variables are read only on Node.js. Elsewhere, pass a config object: `new HieroContext({ ... })` or `createMirrorNodeClient({ ... })`.
+- Custom and local networks need gRPC-web proxies for the consensus nodes; mainnet, testnet and previewnet have them built in.
+- Users can read code that runs in their browser or on their phone, so don't put an operator private key there. Core can sign through a wallet, KMS or backend instead, with `operatorPublicKey` and `operatorSigner`.
+
+The [core](./packages/core/README.md#browsers-and-react-native) and [mirror](./packages/mirror/README.md#browsers-and-react-native) READMEs have the setup, and [`samples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples) has a Vite app and an Expo app.
 
 ## Usage
 
@@ -131,7 +138,7 @@ A Hiero network has two kinds of servers:
 - Large numbers keep their full precision
 - Helpers for tinybar ⇄ ℏ, token decimals and consensus timestamps
 
-The [core](./packages/core/README.md) and [mirror](./packages/mirror/README.md) READMEs list every export. [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for each service, and [`samples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples) has Express, Fastify and NestJS apps.
+The [core](./packages/core/README.md) and [mirror](./packages/mirror/README.md) READMEs list every export. [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for each service, and [`samples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples) has Express, Fastify and NestJS servers, a Vite browser app and an Expo React Native app.
 
 ## API Reference
 

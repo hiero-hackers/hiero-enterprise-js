@@ -9,9 +9,13 @@ Each framework sample wires the services in one file you can copy into your own 
 | [express-sample](./express-sample) | Express | 3000 | [`src/hiero.ts`](./express-sample/src/hiero.ts): services created once and shared by every route |
 | [fastify-sample](./fastify-sample) | Fastify | 3001 | [`src/hiero.ts`](./fastify-sample/src/hiero.ts): the same, closed from an `onClose` hook |
 | [nest-sample](./nest-sample) | NestJS | 3002 | [`src/hiero.module.ts`](./nest-sample/src/hiero.module.ts): providers injected by type |
+| [vite-sample](./vite-sample) | Vite, in the browser | 5173 | [`src/main.ts`](./vite-sample/src/main.ts): mirror reads, and a `HieroContext` that signs through `operatorSigner` |
+| [expo-sample](./expo-sample) | Expo, React Native | — | [`App.tsx`](./expo-sample/App.tsx): the same on a phone or emulator. Outside the pnpm workspace |
 | [examples](./examples) | none | — | One script per feature; the mirror scripts need no credentials |
 
-Each framework sample maps `HieroError` and `MirrorError` codes to HTTP statuses, so a missing account returns 404, not 500.
+Each server sample maps `HieroError` and `MirrorError` codes to HTTP statuses, so a missing account returns 404, not 500.
+
+The Vite and Expo samples read a balance from the mirror node and send HBAR. They hold no private key: the page or app asks for one at runtime, standing in for a wallet.
 
 ## Run
 
@@ -33,9 +37,19 @@ pnpm --filter @hiero-hackers/examples examples mirror
 
 Each sample reads its own `.env`, inside its directory, not the repository root. You can get a free testnet account in the [Hedera Developer Portal](https://portal.hedera.com).
 
+### Browser and React Native
+
+```sh
+cp samples/vite-sample/.env.example samples/vite-sample/.env
+# fill in VITE_HIERO_OPERATOR_ID
+pnpm --filter hiero-vite-sample dev      # port 5173
+```
+
+The Expo sample has its own npm install and installs core and mirror from packed tarballs. See its [README](./expo-sample/README.md).
+
 ## Endpoints
 
-All three framework samples serve the same API:
+All three server samples serve the same API:
 
 | Method | Path | Does |
 |---|---|---|
