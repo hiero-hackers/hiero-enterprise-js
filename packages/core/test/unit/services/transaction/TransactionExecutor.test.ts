@@ -418,6 +418,39 @@ describe("TransactionExecutor", () => {
             );
         });
 
+        it("surfaces a rejected operatorSigner like any other execute failure", async () => {
+            // The real execute() signs as the operator before sending anything.
+            execute.mockRestore();
+            const rejection = new Error("User rejected the request");
+            const signerCtx = new HieroContext({
+                network: "testnet",
+                operatorId: "0.0.2",
+                operatorPublicKey: PrivateKey.generateED25519().publicKey,
+                operatorSigner: () => Promise.reject(rejection),
+            });
+            const listener = { onAfterTransaction: vi.fn() };
+            signerCtx.addTransactionListener(listener);
+
+            try {
+                const error = await new TransactionExecutor(signerCtx)
+                    .run(tx, {}, SAMPLE_EVENT)
+                    .catch((e: unknown) => e);
+
+                expect(error).toBeInstanceOf(HieroError);
+                expect(error).toMatchObject({
+                    code: "SDK_ERROR",
+                    message: "User rejected the request",
+                    context: "TopicService.createTopic",
+                    cause: rejection,
+                });
+                expect(listener.onAfterTransaction).toHaveBeenCalledWith(
+                    expect.objectContaining({ error: rejection }),
+                );
+            } finally {
+                signerCtx.close();
+            }
+        });
+
         it("wraps a non-Error rejection into an Error for the after event", async () => {
             execute.mockRejectedValueOnce("string failure");
 

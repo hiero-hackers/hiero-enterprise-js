@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { inspect } from "node:util";
 import {
     Client,
@@ -231,6 +231,145 @@ describe("HieroContext", () => {
             await ctx.signTransaction(tx);
 
             expect(privateKey.publicKey.verifyTransaction(tx)).toBe(true);
+        });
+    });
+
+    describe("Operator signer", () => {
+        const signer = vi.fn((message: Uint8Array) =>
+            Promise.resolve(privateKey.sign(message)),
+        );
+        const signerConfig = {
+            network: "testnet",
+            operatorId: "0.0.2",
+            operatorPublicKey: privateKey.publicKey,
+            operatorSigner: signer,
+        };
+
+        beforeEach(() => {
+            signer.mockClear();
+        });
+
+        const frozenTransfer = (ctx: HieroContext) =>
+            new TransferTransaction()
+                .setNodeAccountIds([ctx.operatorAccountId])
+                .setTransactionId(TransactionId.generate(ctx.operatorAccountId))
+                .freeze();
+
+        it("creates a context from operatorPublicKey and operatorSigner", () => {
+            const ctx = create(signerConfig);
+
+            expect(ctx.operatorAccountId.toString()).toBe("0.0.2");
+            expect(ctx.operatorPublicKey.toString()).toBe(
+                privateKey.publicKey.toString(),
+            );
+            expect(ctx.client.operatorAccountId?.toString()).toBe("0.0.2");
+            expect(ctx.client.operatorPublicKey?.toString()).toBe(
+                privateKey.publicKey.toString(),
+            );
+        });
+
+        it.each([
+            [undefined, privateKey.publicKey.toStringDer(), privateKey],
+            [
+                OperatorKeyType.DER,
+                privateKey.publicKey.toStringDer(),
+                privateKey,
+            ],
+            [undefined, privateKey.publicKey.toStringRaw(), privateKey],
+            [
+                OperatorKeyType.ED25519,
+                privateKey.publicKey.toStringRaw(),
+                privateKey,
+            ],
+            [OperatorKeyType.ECDSA, ecdsaKey.publicKey.toStringRaw(), ecdsaKey],
+        ])(
+            "parses a string operatorPublicKey (key type %s)",
+            (operatorKeyType, operatorPublicKey, expected) => {
+                const ctx = create({
+                    ...signerConfig,
+                    operatorKeyType,
+                    operatorPublicKey,
+                });
+
+                expect(ctx.operatorPublicKey.toString()).toBe(
+                    expected.publicKey.toString(),
+                );
+            },
+        );
+
+        it("signs transactions through the signer", async () => {
+            const ctx = create(signerConfig);
+            const tx = frozenTransfer(ctx);
+
+            await ctx.signTransaction(tx);
+
+            expect(signer).toHaveBeenCalled();
+            expect(privateKey.publicKey.verifyTransaction(tx)).toBe(true);
+        });
+
+        it("sets the signer as the client's operator", async () => {
+            const ctx = create(signerConfig);
+            const tx = frozenTransfer(ctx);
+
+            await tx.signWithOperator(ctx.client);
+
+            expect(signer).toHaveBeenCalled();
+            expect(privateKey.publicKey.verifyTransaction(tx)).toBe(true);
+        });
+
+        it("leaves the signer out of config", () => {
+            const ctx = create(signerConfig);
+
+            expect(ctx.config.operatorSigner).toBeUndefined();
+            expect(ctx.config.operatorKey).toBeUndefined();
+            expect(ctx.config.operatorPublicKey).toEqual(privateKey.publicKey);
+        });
+
+        it.each([
+            ["both forms", { ...validConfig, ...signerConfig }],
+            [
+                "operatorKey with operatorSigner",
+                { ...validConfig, operatorSigner: signer },
+            ],
+            ["neither form", { network: "testnet", operatorId: "0.0.2" }],
+            [
+                "operatorPublicKey alone",
+                { ...signerConfig, operatorSigner: undefined },
+            ],
+            [
+                "operatorSigner alone",
+                { ...signerConfig, operatorPublicKey: undefined },
+            ],
+        ])(
+            "throws CONFIG_INVALID for %s without creating a client",
+            (_, config) => {
+                const forTestnet = vi.spyOn(Client, "forTestnet");
+
+                expect(() => create(config)).toThrow(
+                    expect.objectContaining({
+                        code: HieroErrorCodes.ConfigInvalid,
+                    }),
+                );
+                expect(forTestnet).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([
+            ["a malformed key", { operatorPublicKey: "not-a-key" }],
+            [
+                "an unknown key type",
+                {
+                    operatorPublicKey: privateKey.publicKey.toStringDer(),
+                    operatorKeyType: "rsa",
+                },
+            ],
+        ])("throws CONFIG_INVALID for %s", (_, overrides) => {
+            expect(() => create({ ...signerConfig, ...overrides })).toThrow(
+                expect.objectContaining({
+                    code: HieroErrorCodes.ConfigInvalid,
+                    message: expect.stringContaining("operatorPublicKey"),
+                }),
+            );
         });
     });
 

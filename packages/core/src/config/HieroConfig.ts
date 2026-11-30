@@ -1,3 +1,4 @@
+import type { PublicKey } from "@hiero-ledger/sdk";
 import { HieroError, HieroErrorCodes } from "../errors/index.js";
 
 /**
@@ -12,10 +13,31 @@ export interface HieroConfig {
     readonly network: string;
     /** Operator account ID (e.g., "0.0.12345") */
     readonly operatorId: string;
-    /** Operator private key */
-    readonly operatorKey: string;
-    /** Type of the operator private key — required to correctly parse the key material */
-    readonly operatorKeyType: string;
+    /**
+     * Operator private key. Pass either this, or `operatorPublicKey` with
+     * `operatorSigner`.
+     */
+    readonly operatorKey?: string;
+    /**
+     * Type of the operator key: `"ed25519"`, `"ecdsa"` or `"der"`. Required
+     * with `operatorKey`. With a string `operatorPublicKey` it is optional;
+     * without it the public key is parsed as DER, or as raw ED25519 or ECDSA
+     * bytes by length.
+     */
+    readonly operatorKeyType?: string;
+    /**
+     * Operator public key, for signing through `operatorSigner` instead of a
+     * private key (a wallet, KMS, HSM or backend). Code-only: never read from
+     * the environment.
+     */
+    readonly operatorPublicKey?: PublicKey | string;
+    /**
+     * Signs as the operator: receives the transaction bytes and returns the
+     * signature for `operatorPublicKey`. Every transaction and paid query
+     * the context's client sends is signed through it. Code-only, and left
+     * out of `HieroContext.config`.
+     */
+    readonly operatorSigner?: (message: Uint8Array) => Promise<Uint8Array>;
     /**
      * Consensus node addresses for custom networks.
      * Map of "host:port" → "accountId" (e.g., { "127.0.0.1:50211": "0.0.3" }).

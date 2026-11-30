@@ -24,7 +24,7 @@ export interface IHieroContext {
     /** The operator's public key */
     readonly operatorPublicKey: PublicKey;
 
-    /** Sign a transaction with the operator key */
+    /** Sign a transaction as the operator, with its key or its signer */
     signTransaction<T extends Transaction>(tx: T): Promise<T>;
 
     /** Emit a before-transaction event to all registered listeners */

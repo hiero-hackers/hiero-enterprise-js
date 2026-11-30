@@ -4,6 +4,7 @@ import {
     Client,
     AccountId,
     PrivateKey,
+    PublicKey,
     DefaultHttpTransport,
     HttpRequest,
 } from "@hiero-ledger/sdk";
@@ -19,10 +20,13 @@ import type { IHieroContext } from "./HieroContext.interface.js";
 /** Mirror hosts the SDK serves on per-API local ports (REST 5551, rest-java 8084, web3 8545). */
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+/** Signs as the operator, as `Client.setOperatorWith` expects. */
+type OperatorSigner = (message: Uint8Array) => Promise<Uint8Array>;
+
 /**
  * Parse a private key string based on the specified key type.
  */
-function parsePrivateKey(key: string, keyType: string): PrivateKey {
+function parsePrivateKey(key: string, keyType: string | undefined): PrivateKey {
     switch (keyType) {
         case OperatorKeyType.ED25519:
             return PrivateKey.fromStringED25519(key);
@@ -35,6 +39,94 @@ function parsePrivateKey(key: string, keyType: string): PrivateKey {
                 `Invalid operatorKeyType: "${keyType}". Must be one of: "ed25519", "ecdsa", "der".`,
                 { code: HieroErrorCodes.ConfigInvalid },
             );
+    }
+}
+
+/**
+ * Parse a public key string. Without a key type, the SDK reads DER, or raw
+ * ED25519 or ECDSA bytes by length.
+ */
+function parsePublicKey(
+    key: PublicKey | string,
+    keyType: string | undefined,
+): PublicKey {
+    if (typeof key !== "string") return key;
+
+    switch (keyType) {
+        case OperatorKeyType.ED25519:
+            return PublicKey.fromStringED25519(key);
+        case OperatorKeyType.ECDSA:
+            return PublicKey.fromStringECDSA(key);
+        case OperatorKeyType.DER:
+        case undefined:
+            return PublicKey.fromString(key);
+        default:
+            throw new HieroError(
+                `Invalid operatorKeyType: "${keyType}". Must be one of: "ed25519", "ecdsa", "der".`,
+                { code: HieroErrorCodes.ConfigInvalid },
+            );
+    }
+}
+
+/**
+ * Read the operator's public key and signer from either `operatorKey`, or
+ * `operatorPublicKey` with `operatorSigner`.
+ */
+function parseOperator(config: HieroConfig): {
+    publicKey: PublicKey;
+    signer: OperatorSigner;
+} {
+    const { operatorKey, operatorKeyType, operatorPublicKey, operatorSigner } =
+        config;
+
+    if (operatorKey != null) {
+        if (operatorPublicKey != null || operatorSigner != null) {
+            throw new HieroError(
+                "Pass either operatorKey, or operatorPublicKey with operatorSigner, not both.",
+                { code: HieroErrorCodes.ConfigInvalid },
+            );
+        }
+
+        let privateKey: PrivateKey;
+        try {
+            privateKey = parsePrivateKey(operatorKey, operatorKeyType);
+        } catch (cause) {
+            throw new HieroError(
+                `Invalid operator key. Ensure HIERO_OPERATOR_KEY is valid for type "${operatorKeyType}".`,
+                {
+                    code: HieroErrorCodes.ConfigInvalid,
+                    cause,
+                },
+            );
+        }
+
+        // What `Client.setOperator` and `Transaction.sign` do with a key.
+        return {
+            publicKey: privateKey.publicKey,
+            signer: (message) => Promise.resolve(privateKey.sign(message)),
+        };
+    }
+
+    if (operatorPublicKey == null || operatorSigner == null) {
+        throw new HieroError(
+            "Missing operator credentials. Pass operatorKey, or operatorPublicKey with operatorSigner.",
+            { code: HieroErrorCodes.ConfigInvalid },
+        );
+    }
+
+    try {
+        return {
+            publicKey: parsePublicKey(operatorPublicKey, operatorKeyType),
+            signer: operatorSigner,
+        };
+    } catch (cause) {
+        throw new HieroError(
+            "Invalid operatorPublicKey. Expected a PublicKey, or a key string matching operatorKeyType.",
+            {
+                code: HieroErrorCodes.ConfigInvalid,
+                cause,
+            },
+        );
     }
 }
 
@@ -97,27 +189,47 @@ function describeError(error: unknown): string {
  * This is NOT a singleton — create one instance per application lifecycle,
  * share it across requests, and call `close()` on shutdown.
  *
+ * The operator signs with `operatorKey`, or, where the private key must stay
+ * elsewhere (a wallet, KMS, HSM or backend), through `operatorSigner` for
+ * `operatorPublicKey`.
+ *
  * @example
  * ```ts
- * const ctx = new HieroContext({ network: 'testnet', operatorId: '0.0.1', operatorKey: '302e...' });
+ * const ctx = new HieroContext({ network: 'testnet', operatorId: '0.0.1', operatorKey: '302e...', operatorKeyType: 'der' });
  * const client = ctx.client;
+ * ```
+ *
+ * @example
+ * ```ts
+ * const ctx = new HieroContext({
+ *     network: 'testnet',
+ *     operatorId: '0.0.1',
+ *     operatorPublicKey: wallet.publicKey,
+ *     operatorSigner: (message) => wallet.sign(message),
+ * });
  * ```
  */
 export class HieroContext implements IHieroContext {
     /** Registered transaction listeners */
     private readonly listeners: TransactionListener[] = [];
 
+    /** The operator's public key */
+    readonly #operatorPublicKey: PublicKey;
+
     /**
-     * The operator private key. TypeScript `private readonly` is not enough:
-     * it is still a plain property at runtime, so the key still leaks through
-     * `console.log` and `util.inspect`. `#private` hides it.
+     * Signs as the operator; with `operatorKey` it holds the private key.
+     * TypeScript `private readonly` is still a plain property at runtime, so
+     * `console.log` and `util.inspect` would show it. `#private` hides it.
      */
-    readonly #operatorKey: PrivateKey;
+    readonly #operatorSigner: OperatorSigner;
 
     /** The underlying Hiero SDK Client */
     public readonly client: Client;
 
-    /** A copy of the resolved configuration, with `operatorKey` redacted */
+    /**
+     * A copy of the resolved configuration, with `operatorKey` redacted and
+     * `operatorSigner` left out
+     */
     public readonly config: HieroConfig;
 
     /** The operator account ID */
@@ -128,7 +240,12 @@ export class HieroContext implements IHieroContext {
 
     constructor(config?: HieroConfig) {
         const resolved = config ?? resolveConfigFromEnv();
-        this.config = { ...resolved, operatorKey: "[redacted]" };
+        this.config = {
+            ...resolved,
+            operatorKey:
+                resolved.operatorKey == null ? undefined : "[redacted]",
+            operatorSigner: undefined,
+        };
 
         // Parse credentials before creating the client, so invalid config
         // never leaves an open client behind.
@@ -144,20 +261,9 @@ export class HieroContext implements IHieroContext {
             );
         }
 
-        try {
-            this.#operatorKey = parsePrivateKey(
-                resolved.operatorKey,
-                resolved.operatorKeyType,
-            );
-        } catch (cause) {
-            throw new HieroError(
-                `Invalid operator key. Ensure HIERO_OPERATOR_KEY is valid for type "${resolved.operatorKeyType}".`,
-                {
-                    code: HieroErrorCodes.ConfigInvalid,
-                    cause,
-                },
-            );
-        }
+        const operator = parseOperator(resolved);
+        this.#operatorPublicKey = operator.publicKey;
+        this.#operatorSigner = operator.signer;
 
         const mirrorNodeOrigin = resolved.mirrorNodeUrl
             ? parseMirrorNodeOrigin(resolved.mirrorNodeUrl)
@@ -187,7 +293,11 @@ export class HieroContext implements IHieroContext {
             );
         }
 
-        this.client.setOperator(this.operatorAccountId, this.#operatorKey);
+        this.client.setOperatorWith(
+            this.operatorAccountId,
+            this.#operatorPublicKey,
+            this.#operatorSigner,
+        );
 
         if (resolved.mirrorNetwork) {
             this.client.setMirrorNetwork(resolved.mirrorNetwork);
@@ -276,15 +386,15 @@ export class HieroContext implements IHieroContext {
      * Get the operator's public key (safe to expose).
      */
     public get operatorPublicKey() {
-        return this.#operatorKey.publicKey;
+        return this.#operatorPublicKey;
     }
 
     /**
-     * Sign a transaction with the operator key.
-     * Use this instead of accessing the private key directly.
+     * Sign a transaction as the operator: with `operatorKey`, or through
+     * `operatorSigner`. Use this instead of accessing the private key directly.
      */
     public async signTransaction<T extends Transaction>(tx: T): Promise<T> {
-        return tx.sign(this.#operatorKey);
+        return tx.signWith(this.#operatorPublicKey, this.#operatorSigner);
     }
 
     /**
