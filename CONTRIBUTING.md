@@ -126,6 +126,16 @@ network (lint, format, build, unit tests, bundle and type checks).
 that changes only `packages/mirror/` or Markdown files skips "Integration"
 and the TCK; pushes to `main` run everything.
 
+### TCK (Technical Compatibility Kit)
+
+The [`tck/`](tck) adapter lets the shared [Hiero SDK TCK](https://github.com/hiero-ledger/hiero-sdk-tck) drive `enterprise-core`, so its options, validation and errors are checked against the spec. The [`TCK`](.github/workflows/tck.yml) workflow runs it, one `TCK <folder>` job per service folder, on every pull request that touches more than `packages/mirror/` or Markdown, on every push to `main` and on demand. [`tck/README.md`](tck/README.md) covers running it locally.
+
+A failing `TCK <folder>` job means a test failed that [`tck/known-differences.json`](tck/known-differences.json) doesn't list, or a listed test no longer fails. Open the job summary: "Failed but not in" lists the unexpected failures and "didn't fail; remove them" lists the stale entries. For the details, download the mochawesome report uploaded as `tck-report-<folder>`; the adapter's log is printed in the job's last step.
+
+Fix an unexpected failure in core or the adapter. Add a test to `known-differences.json`, under its folder with a reason, only when core rejects or answers it differently on purpose. A listed test that starts passing must be removed in the same pull request. Tests the adapter can't express are skipped rather than failed; [`tck/README.md`](tck/README.md#skipped-tests) lists why.
+
+To bump the TCK, pin the full commit SHA of a [hiero-sdk-tck release](https://github.com/hiero-ledger/hiero-sdk-tck/releases) tag in the `hiero-ledger/hiero-sdk-tck` step of `tck.yml` and name the tag in the comment after it. The commit pins the suite and the action together. Update the version in `tck/README.md` too, then check the new run for failures to fix or list.
+
 ### Running Integration Tests
 
 Integration tests live under [`packages/core/test/integration/`](packages/core/test/integration) and exercise the SDK end-to-end against a live consensus + mirror node. They are designed to run against a local [Solo](https://solo.hiero.org) network.
