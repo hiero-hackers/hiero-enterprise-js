@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Hiero Vite sample</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                max-width: 40rem;
+                margin: 2rem auto;
+                padding: 0 1rem;
+            }
+            form {
+                display: grid;
+                gap: 0.5rem;
+                margin-bottom: 2rem;
+            }
+            pre {
+                white-space: pre-wrap;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Hiero Vite sample</h1>
+
+        <h2>Balance, from the mirror node</h2>
+        <form id="balance">
+            <input
+                name="accountId"
+                placeholder="Account ID, e.g. 0.0.98"
+                required
+            />
+            <button>Get balance</button>
+        </form>
+
+        <h2>Send HBAR, signed by a wallet</h2>
+        <form id="transfer">
+            <input
+                name="privateKey"
+                type="password"
+                placeholder="Operator private key (DER), stands in for a wallet"
+                autocomplete="off"
+                required
+            />
+            <input name="to" placeholder="Recipient, e.g. 0.0.98" required />
+            <input
+                name="amount"
+                type="number"
+                step="any"
+                min="0"
+                value="1"
+                required
+            />
+            <button>Send ℏ</button>
+        </form>
+
+        <pre id="output"></pre>
+
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

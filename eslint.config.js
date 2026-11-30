@@ -23,6 +23,16 @@ export default defineConfig(
         },
     },
 
+    // The Vite sample runs in the browser.
+    {
+        files: ["samples/vite-sample/**"],
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+            },
+        },
+    },
+
     //  Prettier plugin (reports formatting as errors)
     {
         plugins: { prettier: prettierPlugin },

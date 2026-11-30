@@ -164,6 +164,22 @@ importers:
         specifier: ^0.2.0
         version: 0.2.2
 
+  samples/vite-sample:
+    dependencies:
+      '@hiero-hackers/enterprise-core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@hiero-hackers/enterprise-mirror':
+        specifier: workspace:*
+        version: link:../../packages/mirror
+      '@hiero-ledger/sdk':
+        specifier: ^2.91.0
+        version: 2.91.0
+    devDependencies:
+      vite:
+        specifier: ^8.1.6
+        version: 8.3.8(@types/node@26.6.7)(esbuild@0.28.2)(terser@5.49.0)(tsx@4.23.15)(yaml@2.9.1)
+
   tck:
     dependencies:
       '@hiero-hackers/enterprise-core':
