@@ -1,6 +1,7 @@
 dist
 node_modules
 pnpm-lock.yaml
+samples/expo-sample/package-lock.json
 *.md
 
 # Vendored byte-for-byte from upstream (spec-drift.yml compares raw bytes);

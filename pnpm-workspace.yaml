@@ -1,6 +1,9 @@
 packages:
     - "packages/*"
     - "samples/*"
+    # Has its own npm lockfile, so React Native's dependencies stay out of
+    # this install. See samples/expo-sample/README.md.
+    - "!samples/expo-sample"
     - "tck"
 
 # Build scripts (pnpm 11 blocks these by default).

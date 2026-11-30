@@ -1,0 +1,31 @@
+{
+    "name": "hiero-expo-sample",
+    "version": "1.0.0",
+    "private": true,
+    "main": "index.ts",
+    "scripts": {
+        "pack:local": "cd ../../packages/core && pnpm pack --out ../../samples/expo-sample/vendor/enterprise-core.tgz && cd ../mirror && pnpm pack --out ../../samples/expo-sample/vendor/enterprise-mirror.tgz",
+        "start": "expo start",
+        "android": "expo start --android",
+        "ios": "expo start --ios",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@hiero-hackers/enterprise-core": "file:vendor/enterprise-core.tgz",
+        "@hiero-hackers/enterprise-mirror": "file:vendor/enterprise-mirror.tgz",
+        "@hiero-ledger/sdk": "^2.91.0",
+        "expo": "~58.1.0",
+        "react": "19.3.0",
+        "react-native": "0.88.1",
+        "react-native-get-random-values": "^2.1.0"
+    },
+    "devDependencies": {
+        "@types/react": "~19.3.0",
+        "typescript": "~6.0.3"
+    },
+    "overrides": {
+        "ethers": {
+            "ws": "^8.21.3"
+        }
+    }
+}

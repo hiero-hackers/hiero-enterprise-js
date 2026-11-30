@@ -1,0 +1,11 @@
+# Tarballs from `npm run pack:local`
+vendor/
+
+# Expo
+.expo/
+dist/
+expo-env.d.ts
+
+# Generated native folders
+/ios
+/android

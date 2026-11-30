@@ -22,6 +22,8 @@ Thumbs.db
 # Lock files (pnpm uses pnpm-lock.yaml)
 package-lock.json
 yarn.lock
+# ...except the Expo sample's, which is outside the pnpm workspace
+!samples/expo-sample/package-lock.json
 
 # Test coverage
 coverage/
