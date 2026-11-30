@@ -51,7 +51,7 @@ The adapter answers `notSupported(...)` when core can't express a request, and t
 `token.ts`
 
 - `associateToken` with no tokens or more than one: core associates one token per transaction ([#383](https://github.com/hiero-hackers/hiero-enterprise-js/issues/383)).
-- `dissociateToken` with no tokens: the adapter has no token to send.
+- `dissociateToken` with no tokens: core requires at least one token ID, and the TCK expects the network to accept an empty list.
 - `createToken` for an NFT with decimals or an initial supply: core's NFT options fix both at 0.
 - `getCost` on `getTokenInfo` and `getTokenNftInfo`: core's queries have no cost-only mode.
 
