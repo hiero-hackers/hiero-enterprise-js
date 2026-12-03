@@ -240,7 +240,7 @@ jobs:
               run: node test/packed/run.mjs pack
 
             - name: Setup Hiero Solo Network
-              uses: hiero-ledger/hiero-solo-action@dd84e95ece32d42071c945214571099ffbed9cf2 # v0.27.0
+              uses: hiero-ledger/hiero-solo-action@a1c5cce8445d50a9805da15d9e70be3c2f56d769 # v0.28.0
               id: solo
               with:
                   installMirrorNode: true
