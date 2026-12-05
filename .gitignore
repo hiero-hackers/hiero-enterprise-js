@@ -33,3 +33,6 @@ docs/api/
 
 # Misc
 *.log
+
+# Claude Code plugin eval runs (claude plugin eval)
+plugins/*/evals/results/

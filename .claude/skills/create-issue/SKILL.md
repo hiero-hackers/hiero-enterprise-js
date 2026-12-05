@@ -1,6 +1,9 @@
 ---
 name: create-issue
 description: Author a GitHub issue for hiero-enterprise-js that fits the difficulty ladder, label rules and house style. Use when asked to create, draft, or seed issues.
+# For contributors: keeps `npx skills add` from offering it to users.
+metadata:
+    internal: true
 ---
 
 # Creating issues for hiero-enterprise-js

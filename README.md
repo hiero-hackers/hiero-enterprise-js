@@ -149,6 +149,23 @@ pnpm install
 pnpm run docs
 ```
 
+## Skills and agents
+
+This repository is also a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins). Its `enterprise-js` plugin gives an AI coding agent skills for building with both packages. Install it in Claude Code:
+
+```text
+/plugin marketplace add hiero-hackers/hiero-enterprise-js
+/plugin install enterprise-js@hiero-enterprise-js
+```
+
+For other agents, such as Cursor, Codex or Copilot, install the skills with the [`skills`](https://github.com/vercel-labs/skills) CLI:
+
+```sh
+npx skills add hiero-hackers/hiero-enterprise-js
+```
+
+The plugin is versioned with the packages: version 0.6.0 describes the API of the 0.6.0 packages. Claude Code doesn't auto-update plugins from this marketplace unless you turn it on under **Marketplaces** in `/plugin`; otherwise update from `/plugin` after upgrading the packages. [`plugins/enterprise-js`](./plugins/enterprise-js/README.md) lists what the plugin contains.
+
 ## Errors
 
 Core throws `HieroError` and mirror throws `MirrorError`. Both have a `code` you can check:
