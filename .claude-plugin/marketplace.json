@@ -1,0 +1,16 @@
+{
+    "name": "hiero-enterprise-js",
+    "description": "Skills and agents for building on Hiero networks with @hiero-hackers/enterprise-core and @hiero-hackers/enterprise-mirror",
+    "owner": {
+        "name": "Hiero Hackers",
+        "url": "https://github.com/hiero-hackers"
+    },
+    "plugins": [
+        {
+            "name": "enterprise-js",
+            "source": "./plugins/enterprise-js",
+            "description": "Skills and agents for building on Hiero networks with enterprise-core and enterprise-mirror",
+            "category": "development"
+        }
+    ]
+}

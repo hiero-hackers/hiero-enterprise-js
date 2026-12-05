@@ -123,12 +123,13 @@ tours skipped via `EXAMPLES_SKIP=mirror/`.
 CI splits these into two jobs. "Build and Test" runs everything that needs no
 network (lint, format, build, unit tests, bundle and type checks).
 "Integration" starts Solo and runs the rest once that passes. A pull request
-that changes only `packages/mirror/` or Markdown files skips "Integration"
-and the TCK; pushes to `main` run everything.
+that changes only `packages/mirror/`, the Claude Code plugins (`plugins/`,
+`.claude-plugin/`, `.claude/`) or Markdown files skips "Integration" and the
+TCK; pushes to `main` run everything.
 
 ### TCK (Technical Compatibility Kit)
 
-The [`tck/`](tck) adapter lets the shared [Hiero SDK TCK](https://github.com/hiero-ledger/hiero-sdk-tck) drive `enterprise-core`, so its options, validation and errors are checked against the spec. The [`TCK`](.github/workflows/tck.yml) workflow runs it, one `TCK <folder>` job per service folder, on every pull request that touches more than `packages/mirror/` or Markdown, on every push to `main` and on demand. [`tck/README.md`](tck/README.md) covers running it locally.
+The [`tck/`](tck) adapter lets the shared [Hiero SDK TCK](https://github.com/hiero-ledger/hiero-sdk-tck) drive `enterprise-core`, so its options, validation and errors are checked against the spec. The [`TCK`](.github/workflows/tck.yml) workflow runs it, one `TCK <folder>` job per service folder, on every pull request that touches more than `packages/mirror/`, the Claude Code plugins or Markdown, on every push to `main` and on demand. [`tck/README.md`](tck/README.md) covers running it locally.
 
 A failing `TCK <folder>` job means a test failed that [`tck/known-differences.json`](tck/known-differences.json) doesn't list, or a listed test no longer fails. Open the job summary: "Failed but not in" lists the unexpected failures and "didn't fail; remove them" lists the stale entries. For the details, download the mochawesome report uploaded as `tck-report-<folder>`; the adapter's log is printed in the job's last step.
 
@@ -293,6 +294,66 @@ The same applies to `core` — substitute the package name in the first
 two commands. The samples typecheck against the **built** `dist`
 declarations, so a full `pnpm run build` followed by per-package
 `tsc --noEmit` re-validates the exact surface an npm consumer sees.
+
+## Skills and agents
+
+The repository is a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins): [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) lists the plugins under `plugins/`. Skills and agents live in one of two places, depending on who they are for:
+
+| For | Where | Loaded |
+|---|---|---|
+| People building with the packages | `plugins/enterprise-js/`: `skills/<name>/SKILL.md`, `agents/<name>.md`, `evals/<case>/` | after installing the plugin (see the [README](README.md#skills-and-agents)) |
+| Contributors to this repository | `.claude/skills/<name>/SKILL.md`, `.claude/agents/<name>.md` | when Claude Code opens the repository |
+
+Nothing under `plugins/` is published to npm.
+
+### Writing a skill
+
+A skill is a directory with a `SKILL.md`, plus any `references/` files it links to. Its frontmatter needs:
+
+- `name`: the directory name, lowercase words joined by hyphens, at most 64 characters.
+- `description`: what the skill does and when to use it, at most 1024 characters. The agent reads only this to decide whether to load the skill, so name the tasks and terms a user would mention.
+
+Keep the body short and point to the package READMEs for detail, so there is less to go stale. A pull request that changes an API a skill teaches updates the skill too. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
+
+An agent file needs a `name` (lowercase words joined by hyphens) and a `description`; see [subagents](https://code.claude.com/docs/en/sub-agents) for the optional fields.
+
+### Checking and trying it
+
+```bash
+# Marketplace entries, plugin versions and every skill's and agent's frontmatter (a CI step)
+node scripts/check-plugins.mjs
+
+# Claude Code's own checks, warnings included
+claude plugin validate --strict .
+claude plugin validate --strict plugins/enterprise-js
+
+# Load the plugin from your checkout for one session, without installing it
+claude --plugin-dir plugins/enterprise-js
+```
+
+To try the install as a user would, push your branch and add the marketplace from it: `/plugin marketplace add <you>/hiero-enterprise-js#<branch>`, then `/plugin install enterprise-js@hiero-enterprise-js`. Remove it afterwards with `/plugin marketplace remove hiero-enterprise-js`.
+
+### Evals
+
+Evals check that the agent loads a skill when it should and does the task right with it. They use [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals): each case is a directory under `plugins/enterprise-js/evals/` with a `prompt.md` (the task, with `max_turns`, `allowed_tools` and other settings in its frontmatter) and one or more `graders/*.md`. Useful grader types:
+
+- `tool_used` with `tool: Skill` and an `input_match` on the skill name: the skill was loaded.
+- `regex` on the reply: an exact import or call is there. It can also read a file the agent wrote (`target: { source: file, path: … }`), but then the case needs `Write` in `allowed_tools` and the run `--allow-tools Write`, so prefer asking for the code in the reply.
+- `llm` with criteria in the body: a judge model checks the reply.
+
+[`quickstart-topic`](plugins/enterprise-js/evals/quickstart-topic) is a complete case. Run the suite, or one case, from the plugin directory:
+
+```bash
+cd plugins/enterprise-js
+claude plugin eval .                            # every case
+claude plugin eval . --case quickstart-topic    # one case
+```
+
+Each case runs three times with the plugin and three times without, and reports both scores; a skill earns its place when the first is clearly higher. The runs use your own Claude account, so they cost tokens and are not part of CI. Results land in `evals/results/`, which git ignores. A new skill comes with at least one case.
+
+### Versions
+
+The plugin is versioned in lockstep with the packages: the `version` in `plugins/enterprise-js/.claude-plugin/plugin.json` equals the root `package.json` version, `scripts/check-plugins.mjs` fails otherwise, and the release PR bumps it (see [RELEASE.md](RELEASE.md)). Claude Code compares this version to decide whether an installed plugin has an update, so skill changes reach users with the next release, together with the API they describe. Don't set a version in `marketplace.json`.
 
 ## Feature Requests
 

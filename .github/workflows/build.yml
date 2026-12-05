@@ -21,9 +21,9 @@ permissions:
     contents: read
 
 jobs:
-    # A pull request that only touches the mirror package or Markdown skips
-    # the Solo jobs: mirror has no network code to test there. Pushes and
-    # manual runs always run everything.
+    # A pull request that only touches the mirror package, the Claude Code
+    # plugins or Markdown skips the Solo jobs: none of them has network code
+    # to test there. Pushes and manual runs always run everything.
     changes:
         name: Detect changes
         runs-on: ubuntu-latest
@@ -38,7 +38,7 @@ jobs:
               with:
                   egress-policy: audit
 
-            - name: Check for changes outside the mirror package
+            - name: Check for changes that need the network
               id: check
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -52,10 +52,10 @@ jobs:
                   fi
 
                   files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
-                  if grep -qvE '^packages/mirror/|\.md$' <<< "${files}"; then
+                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|\.md$' <<< "${files}"; then
                       echo "network=true" >> "$GITHUB_OUTPUT"
                   else
-                      echo "Only mirror or Markdown files changed: skipping the Solo jobs."
+                      echo "Only mirror, plugin or Markdown files changed: skipping the Solo jobs."
                       echo "network=false" >> "$GITHUB_OUTPUT"
                   fi
 
@@ -99,6 +99,11 @@ jobs:
 
             - name: Prettier
               run: pnpm run format:check
+
+            # Marketplace entries, plugin versions, and the frontmatter of
+            # every skill and agent.
+            - name: Check skills and agents
+              run: node scripts/check-plugins.mjs
 
             - name: Build packages
               run: pnpm run build
