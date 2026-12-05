@@ -15,7 +15,7 @@
         "@hiero-hackers/enterprise-mirror": "file:vendor/enterprise-mirror.tgz",
         "@hiero-ledger/sdk": "^2.91.0",
         "expo": "~58.1.0",
-        "react": "19.3.0",
+        "react": "19.3.1",
         "react-native": "0.88.1",
         "react-native-get-random-values": "^2.1.0"
     },
