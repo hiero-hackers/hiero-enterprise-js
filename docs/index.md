@@ -17,6 +17,7 @@ Both wrap the plumbing a production service needs around the [Hiero SDK](https:/
     - [Configuration](core/configuration.md): networks, the operator account, keys, a local Solo network.
     - [Lifecycle](core/lifecycle.md): one context per app, and closing it.
     - [Transactions](core/transactions.md): the services, transaction options and scheduled transactions.
+    - [Topics](core/topics.md): the Consensus Service: topics, messages, fees, subscriptions.
     - [Signing](core/signing.md): the operator key, signers, and other keys per transaction.
     - [Errors](core/errors.md): error codes, network statuses and troubleshooting.
     - [Listeners](core/listeners.md): logging and tracing every transaction.
