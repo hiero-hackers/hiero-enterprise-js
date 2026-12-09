@@ -52,7 +52,7 @@ jobs:
                   fi
 
                   files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
-                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|^scripts/sync-skill-docs\.mjs$|^zensical\.toml$|\.md$' <<< "${files}"; then
+                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|^scripts/sync-skill-docs\.mjs$|^scripts/check-docs-code\.mjs$|^zensical\.toml$|\.md$' <<< "${files}"; then
                       echo "network=true" >> "$GITHUB_OUTPUT"
                   else
                       echo "Only mirror, plugin, docs or Markdown files changed: skipping the Solo jobs."
@@ -116,6 +116,11 @@ jobs:
             # without Node built-ins.
             - name: Check browser and React Native bundles
               run: node scripts/check-browser-bundle.mjs
+
+            # Every TypeScript block in docs/ and the skills compiles against
+            # the built packages.
+            - name: Type-check the docs' code
+              run: node scripts/check-docs-code.mjs
 
             # Response-field completeness: every schema reachable from a
             # mirror node spec response must be carried by the wire types.
