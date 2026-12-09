@@ -9,7 +9,7 @@
  * - Each SKILL.md has a `name` matching its directory and a `description`,
  *   within the Agent Skills limits that `npx skills` enforces.
  * - Each agent file has a `name` and a `description`.
- * - Each eval case has a prompt and at least one grader.
+ * - Each eval case has a prompt and at least one grader, with valid frontmatter.
  */
 /* eslint-disable security/detect-non-literal-fs-filename -- every path is under the repository, from the marketplace or a directory listing */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -114,12 +114,26 @@ function checkEvals(dir) {
             errors.push(`${caseDir}: no prompt.md or case.yaml`);
         }
 
+        if (existsSync(join(caseDir, "prompt.md"))) {
+            frontmatter(join(caseDir, "prompt.md"));
+        }
+
         const graders = join(caseDir, "graders");
-        const hasGraders =
-            existsSync(graders) &&
-            readdirSync(graders).some((f) => f.endsWith(".md"));
-        if (!hasGraders && !existsSync(join(caseDir, "case.yaml"))) {
+        const graderFiles = existsSync(graders)
+            ? readdirSync(graders).filter((f) => f.endsWith(".md"))
+            : [];
+        if (
+            graderFiles.length === 0 &&
+            !existsSync(join(caseDir, "case.yaml"))
+        ) {
             errors.push(`${caseDir}: no graders`);
+        }
+
+        for (const file of graderFiles) {
+            const path = join(graders, file);
+            if (typeof frontmatter(path).type !== "string") {
+                errors.push(`${path}: type is required`);
+            }
         }
     }
 }
