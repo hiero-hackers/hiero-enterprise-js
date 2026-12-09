@@ -52,10 +52,10 @@ jobs:
                   fi
 
                   files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
-                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|\.md$' <<< "${files}"; then
+                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|^scripts/sync-skill-docs\.mjs$|^zensical\.toml$|\.md$' <<< "${files}"; then
                       echo "network=true" >> "$GITHUB_OUTPUT"
                   else
-                      echo "Only mirror, plugin or Markdown files changed: skipping the Solo jobs."
+                      echo "Only mirror, plugin, docs or Markdown files changed: skipping the Solo jobs."
                       echo "network=false" >> "$GITHUB_OUTPUT"
                   fi
 
@@ -104,6 +104,10 @@ jobs:
             # every skill and agent.
             - name: Check skills and agents
               run: node scripts/check-plugins.mjs
+
+            # The guides the skills ship are copies of docs/.
+            - name: Check skill docs match docs/
+              run: node scripts/sync-skill-docs.mjs --check
 
             - name: Build packages
               run: pnpm run build

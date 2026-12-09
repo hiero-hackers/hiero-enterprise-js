@@ -313,7 +313,7 @@ A skill is a directory with a `SKILL.md`, plus any `references/` files it links 
 - `name`: the directory name, lowercase words joined by hyphens, at most 64 characters.
 - `description`: what the skill does and when to use it, at most 1024 characters. The agent reads only this to decide whether to load the skill, so name the tasks and terms a user would mention.
 
-Document things once, in the package READMEs, and have the skill point to them: npm ships each README in the package, so an agent reads `node_modules/@hiero-hackers/<package>/README.md` for the exact installed version, and falls back to the README's raw GitHub URL. The skill itself holds only what routes the agent: when to read which section, and a short list of rules it must not get wrong. When an agent needs a fact the README doesn't have, add it to the README, not the skill. A pull request that changes an API a skill or README covers updates both. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
+Write facts once, as a guide in [`docs/`](docs), which is also the [docs site](https://hiero-hackers.github.io/hiero-enterprise-js/). A skill ships the guides it needs: list them in its frontmatter as `metadata: { docs: [platforms.md, core/errors.md] }`, and `node scripts/sync-skill-docs.mjs` copies them into the skill's `references/`, where its `SKILL.md` links to them. Never edit a copy: edit the guide and run the script, and CI fails when a copy is out of date. The `SKILL.md` itself holds only what routes the agent: which guide to read when, and a short list of rules it must not get wrong. When an agent needs a fact no guide has, add it to a guide, not the skill. A pull request that changes an API a guide covers updates the guide. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
 
 An agent file needs a `name` (lowercase words joined by hyphens) and a `description`; see [subagents](https://code.claude.com/docs/en/sub-agents) for the optional fields.
 
@@ -322,6 +322,9 @@ An agent file needs a `name` (lowercase words joined by hyphens) and a `descript
 ```bash
 # Marketplace entries, plugin versions and every skill's and agent's frontmatter (a CI step)
 node scripts/check-plugins.mjs
+
+# Copy the docs/ guides into the skills that list them (CI runs it with --check)
+node scripts/sync-skill-docs.mjs
 
 # Claude Code's own checks, warnings included
 claude plugin validate --strict .
@@ -347,12 +350,10 @@ Evals check that the agent loads a skill when it should and does the task right 
 cd plugins/enterprise-js
 claude plugin eval .                            # every case
 claude plugin eval . --case quickstart-topic    # one case (a glob; repeating --case keeps only the last)
-claude plugin eval . --tag core-setup --allow-tools WebFetch   # cases that may fetch a README
+claude plugin eval . --tag core-setup          # cases with a tag
 ```
 
 Each case runs three times with the plugin and three times without, and reports both scores; a skill earns its place when the first is clearly higher. The runs use your own Claude account, so they cost tokens and are not part of CI. Results land in `evals/results/`, which git ignores. A new skill comes with at least one case.
-
-An eval run has no `node_modules`, so a skill that reads a README fetches it from GitHub: give those cases `WebFetch` in `allowed_tools` and run them with `--allow-tools WebFetch`. Until a README change is merged, the raw URL serves the README on `main`; while running the evals, point the skill's link at your pushed branch, and change it back before committing.
 
 ### Versions
 

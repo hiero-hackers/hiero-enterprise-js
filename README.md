@@ -140,7 +140,16 @@ A Hiero network has two kinds of servers:
 
 The [core](./packages/core/README.md) and [mirror](./packages/mirror/README.md) READMEs list every export. [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for each service, and [`samples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples) has Express, Fastify and NestJS servers, a Vite browser app and an Expo React Native app.
 
-## API Reference
+## Documentation
+
+The guides in [`docs/`](docs) cover setup, platforms, configuration, signing, errors and listeners. They are published with the API reference at [hiero-hackers.github.io/hiero-enterprise-js](https://hiero-hackers.github.io/hiero-enterprise-js/), and the `enterprise-js` plugin's skills ship the same guides. To preview the site locally, with Python 3.11 or later:
+
+```bash
+pip install zensical
+zensical serve
+```
+
+### API Reference
 
 The API reference for both packages is generated from the source comments with [TypeDoc](https://typedoc.org). It lists every exported service, repository, option and result type, with each method's parameters, return value, errors and, for many methods, a code example. Build it locally and open `docs/api/index.html`:
 

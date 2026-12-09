@@ -1,0 +1,53 @@
+# The guides site, built from docs/ with Zensical (https://zensical.org) and
+# published to GitHub Pages by .github/workflows/docs.yml, with the TypeDoc API
+# reference under api/. The same guides ship inside the plugin skills; see
+# scripts/sync-skill-docs.mjs.
+[project]
+site_name = "Hiero Enterprise JS"
+site_description = "TypeScript libraries for building apps on Hiero networks"
+site_url = "https://hiero-hackers.github.io/hiero-enterprise-js/"
+repo_url = "https://github.com/hiero-hackers/hiero-enterprise-js"
+repo_name = "hiero-hackers/hiero-enterprise-js"
+edit_uri = "edit/main/docs/"
+docs_dir = "docs"
+site_dir = "site"
+
+# TypeDoc writes the API reference to docs/api locally; CI builds it into
+# site/api after this site.
+exclude_docs = """
+/api/
+"""
+
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = "getting-started.md" },
+  { "Platforms" = "platforms.md" },
+  { "Core" = [
+    "core/configuration.md",
+    "core/lifecycle.md",
+    "core/transactions.md",
+    "core/signing.md",
+    "core/errors.md",
+    "core/listeners.md",
+  ] },
+  { "API reference" = "https://hiero-hackers.github.io/hiero-enterprise-js/api/" },
+]
+
+[project.theme]
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.sections",
+  "navigation.top",
+  "toc.follow",
+]
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
