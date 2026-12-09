@@ -7,6 +7,7 @@ Skills and agents that teach an AI coding agent to build on Hiero networks with 
 | Skill | Use it to |
 |---|---|
 | [`enterprise-js-quickstart`](skills/enterprise-js-quickstart/SKILL.md) | Pick a package, install it, configure a `HieroContext`, and send or read a first transaction |
+| [`enterprise-core-setup`](skills/enterprise-core-setup/SKILL.md) | Configure a `HieroContext` for any network, including local Solo; sign with other keys or without a private key; handle `HieroError`s; log with listeners; troubleshoot real errors |
 
 Claude Code loads a skill when your request matches its description, or when you call it as `/enterprise-js:<skill>`.
 
