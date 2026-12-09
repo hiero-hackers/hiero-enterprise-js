@@ -42,7 +42,9 @@ console.log(`created ${accountId}`);
 context.close();
 ```
 
-Every service takes the same `HieroContext`. It holds the SDK client and the operator account; `close()` releases the client's connections.
+Every service takes the same `HieroContext`. It holds the SDK client and the operator account that signs and pays.
+
+Create one context when your app starts, build the services from it, share them across requests, and call `context.close()` on shutdown. Until then its gRPC connections keep Node.js running, and a context per request leaks them. The [Express](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/express-sample), [Fastify](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/fastify-sample) and [NestJS](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/nest-sample) samples hook it into each framework's startup and shutdown. `context.client` is the SDK client, for anything the services don't wrap.
 
 ## Services
 
@@ -56,7 +58,22 @@ Every service takes the same `HieroContext`. It holds the SDK client and the ope
 | `ScheduleService` | Scheduled transactions: sign, cancel, inspect |
 | `NetworkService` | Transaction receipts and records, network version, pseudo-random numbers, node address book, fee estimates, atomic batches |
 
-Many write methods have a `schedule…` version that returns a schedule ID instead of executing, so other keys can sign it later with `ScheduleService.sign`.
+Write methods take one options object, and their result carries the `transactionId` and `status`. Each method's options are typed and documented in the [API reference](../../README.md#api-reference), and in the declarations your editor shows.
+
+Many write methods have a `schedule…` version that stores the transaction on the network instead of executing it, so other keys can sign it later with `ScheduleService.sign({ scheduleId, additionalSigners })`; it runs once every required key has signed. It returns the `scheduleId`, and takes the schedule's `payerAccountId`, `adminKey` and `scheduleMemo` as a second argument, or, on `scheduleTransfer`, `scheduleTransferHbar`, `scheduleTransferToken` and `scheduleTransferNft`, in the options.
+
+### Transaction options
+
+Every write method's options also take these:
+
+| Option | Use |
+|---|---|
+| `maxTransactionFee` | Cap the fee, in HBAR or as an `Hbar`. Default 2 HBAR |
+| `transactionMemo` | A memo on the transaction record, up to 100 bytes |
+| `payer` | Another account pays; its key must sign |
+| `transactionId` | Submit under an exact ID agreed in advance, such as `0.0.5@1700000000.000000123`; its account pays |
+| `additionalSigners`, `externalSigners`, `legacySignatures` | Other keys that sign; see [Signing](#signing) |
+| `transactionValidDuration`, `nodeAccountIds`, `regenerateTransactionId`, `highVolume` | Advanced control over submission |
 
 ## Configuration
 
@@ -76,6 +93,8 @@ Pass a config object to `new HieroContext({ ... })`, or, on Node.js, call it wit
 | `HIERO_MAX_ATTEMPTS` | `maxAttempts` | Optional. Default 10 |
 | `HIERO_MIN_BACKOFF_MS` | `minBackoffMs` | Optional. Default 250 |
 | `HIERO_MAX_BACKOFF_MS` | `maxBackoffMs` | Optional. Default 8000 |
+
+Prefer the DER form of the key with type `der`: it says which algorithm it is. A raw key, 64 hex characters, can be either ED25519 or ECDSA, and the wrong `operatorKeyType` often parses without an error into a different public key; the network then rejects every transaction with `INVALID_SIGNATURE`. `context.operatorPublicKey` shows the key the context signs with, to compare with the account's.
 
 To sign without holding the private key, pass `operatorPublicKey` and `operatorSigner` in place of `operatorKey`. They are code-only; see [Signing without a private key](#signing-without-a-private-key).
 
@@ -114,9 +133,56 @@ const context = new HieroContext({
 
 See [`custom-network.ts`](../../samples/examples/src/network/custom-network.ts).
 
+## Signing
+
+The operator signs every transaction and paid query: with `operatorKey`, or through `operatorSigner` (see [Signing without a private key](#signing-without-a-private-key)). When a transaction needs other keys too, such as moving another account's HBAR, an account's own key to update or delete it, or a token's admin or supply key, add them per call:
+
+```ts
+import { PrivateKey } from "@hiero-ledger/sdk";
+
+const aliceKey = PrivateKey.fromStringDer(process.env.ALICE_KEY!);
+
+// Alice's HBAR moves, so Alice signs; the operator pays the fee.
+await accounts.transferHbar("0.0.2002", 5, "0.0.2001", {
+  additionalSigners: [aliceKey],
+});
+```
+
+- `additionalSigners`: private keys.
+- `externalSigners`: `{ publicKey, sign }` pairs, for keys held by a wallet, KMS or HSM.
+- `legacySignatures`: signatures produced offline.
+
+A missing signature comes back from the network as `INVALID_SIGNATURE`.
+
+## Transaction listeners
+
+A listener on the context sees every transaction and query the services send, for logging, metrics or tracing:
+
+```ts
+context.addTransactionListener({
+  onAfterTransaction(event) {
+    const outcome = event.error ? `failed: ${event.error.message}` : event.status;
+    console.log(`${event.serviceName}.${event.methodName} ${outcome} in ${event.durationMs} ms`, event.transactionId);
+  },
+});
+```
+
+- `onBeforeTransaction` runs before submission. `onAfterTransaction` runs after the receipt, or with `error` set to the SDK's error when it failed.
+- Input that core rejects (`INPUT_INVALID`) is never sent, so listeners don't see it: log it where you catch the error.
+- Listeners observe; they can't change the outcome. One that throws is reported as a `HIERO_LISTENER_ERROR` warning (`console.warn` outside Node.js), and the others still run.
+- `context.removeTransactionListener(listener)` removes one.
+
 ## Browsers and React Native
 
 Core runs in browsers and React Native on the SDK's own builds for them. The [Vite sample](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/vite-sample) and the [Expo sample](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/expo-sample) put the steps below together.
+
+### Which side does what
+
+Code in a browser or app is readable by its users, so an app with a user interface usually splits the work:
+
+- **Reads**, such as balances and history: [`@hiero-hackers/enterprise-mirror`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/packages/mirror) from the client. It needs no account or key, only `fetch`, and is about 13 kB gzipped.
+- **Writes the user signs**: core in the client, signing through the user's wallet; see [Signing without a private key](#signing-without-a-private-key).
+- **Writes the app signs**, from a treasury or service account: core on your server, with the key; the client calls your API.
 
 ### Install
 
@@ -187,9 +253,69 @@ The context signs every transaction and paid query through `operatorSigner` and 
 
 An app that uses core bundles about 2 MB of JavaScript (350 kB gzipped), nearly all of it the SDK. The SDK's entry point registers every transaction and query class, so that `Transaction.fromBytes()` works ([hiero-ledger/hiero-sdk-js#4560](https://github.com/hiero-ledger/hiero-sdk-js/issues/4560)), and bundlers can't drop the classes an app doesn't use. A lean entry point that would let them is [hiero-ledger/hiero-sdk-js#4630](https://github.com/hiero-ledger/hiero-sdk-js/issues/4630). For reads alone, [`@hiero-hackers/enterprise-mirror`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/packages/mirror) has no dependencies.
 
+### Next.js and other full-stack frameworks
+
+Next.js, Remix, Nuxt and SvelteKit run the same project on the server and in the browser, so an import can carry the key into the client bundle. Keep core with the app's key in server-only modules. In Next.js, guard the module with the [`server-only`](https://www.npmjs.com/package/server-only) package and keep one context per server process:
+
+```ts
+// lib/hiero.ts, imported only by route handlers and server actions
+import "server-only";
+import { HieroContext, TopicService } from "@hiero-hackers/enterprise-core";
+
+// Cached on globalThis so that hot reloads in development don't open more.
+const cache = globalThis as unknown as { hiero?: HieroContext };
+export const context = (cache.hiero ??= new HieroContext());
+export const topics = new TopicService(context);
+```
+
+- Name the variables `HIERO_*`, never `NEXT_PUBLIC_*`: that prefix inlines them into the client bundle.
+- Run core on the Node.js runtime, the default, not the edge runtime.
+- Client components read with enterprise-mirror, sign with the user's wallet, or call a route handler or server action.
+
+### Untested runtimes
+
+The packages haven't been run on edge runtimes (Cloudflare Workers, Vercel Edge Functions, Deno Deploy), Bun or Deno. Enterprise-mirror needs only `fetch`; core depends on the SDK's support there.
+
 ## Errors
 
 Every error is a `HieroError` with a `code`: `INPUT_INVALID`, `CONFIG_INVALID`, `NOT_FOUND`, `TIMED_OUT`, `SDK_ERROR`, `RESULT_MAPPING_FAILED` or `UNKNOWN`. Errors from a transaction also carry its `transactionId`; a failed `submitBatch` carries its `innerTransactionIds` too. `sdkStatus` holds the network status, such as `INVALID_SIGNATURE`. An `INPUT_INVALID` error has it too when the network would reject the same input with a specific status, so a 101-byte memo gives `MEMO_TOO_LONG` before anything is sent. See [Errors](../../README.md#errors) for an example.
+
+| `code` | Meaning | What to do |
+|---|---|---|
+| `CONFIG_INVALID` | `new HieroContext()` got bad or missing config | Fix the config; it is thrown at startup |
+| `INPUT_INVALID` | Core rejected the input before sending: no transaction, no fee | The caller's mistake (HTTP 400); retrying unchanged fails again |
+| `SDK_ERROR` | The SDK or the network rejected it, at precheck or in the receipt | Read `sdkStatus`; the SDK already retried transient ones such as `BUSY` |
+| `RESULT_MAPPING_FAILED` | The transaction **succeeded**; reading its result failed | Don't retry, which would submit it again; look it up by `transactionId` |
+| `NOT_FOUND` | The entity doesn't exist, such as on `TokenService.getNftInfo` | HTTP 404 |
+| `UNKNOWN` | Something other than an `Error` was thrown | Log it with `cause` |
+
+`TIMED_OUT` is reserved: an SDK timeout arrives as `SDK_ERROR`. `context` names the validator or the `Service.method` that failed, and `cause` holds the original error.
+
+## Troubleshooting
+
+**`Missing required Hiero environment variables: …`** (`CONFIG_INVALID`). Core reads `process.env` but doesn't load `.env` files: add `import "dotenv/config"` first, or run `node --env-file=.env`. From the environment, `HIERO_OPERATOR_KEY_TYPE` is required too.
+
+**`No environment variables to read the Hiero config from. …`** `new HieroContext()` ran in a browser or React Native. Pass a config object.
+
+**`Invalid operator key. Ensure HIERO_OPERATOR_KEY is valid for type "…".`** The key doesn't parse as that type, for example an ECDSA DER key (`3030…`) with type `ed25519`, or a key with quotes or a line break pasted into it.
+
+**`Unknown network "…". Provide networkNodes …`** The network isn't `mainnet`, `testnet` or `previewnet`, and no consensus nodes were given; see [Custom networks](#custom-networks).
+
+**`Invalid mirrorNodeUrl "localhost:5551". …`** Include the scheme: `http://localhost:5551`.
+
+**`sdkStatus: "INVALID_SIGNATURE"` on every transaction.** The operator key doesn't match the account, most often a raw key with the wrong `operatorKeyType`. Compare `context.operatorPublicKey.toString()` with the account's key on the mirror node or HashScan.
+
+**`sdkStatus: "INVALID_SIGNATURE"` on some transactions.** A key besides the operator's has to sign: another account whose funds move, an account being updated or deleted, a token key, or a `payer`. Add it with `additionalSigners` or `externalSigners`.
+
+**`sdkStatus: "PAYER_ACCOUNT_NOT_FOUND"`.** The operator account doesn't exist on this network, such as a testnet account used against mainnet, or a Solo account after the network was recreated.
+
+**`sdkStatus: "INSUFFICIENT_PAYER_BALANCE"`.** The payer can't cover the fee. On testnet, refill it from the [Hedera portal](https://portal.hedera.com).
+
+**`max attempts of … was reached … DEADLINE_EXCEEDED`** (`SDK_ERROR`, no `sdkStatus`). No consensus node answered. Locally, check that Solo's port-forwards are running and match `networkNodes`; in a browser, `networkNodes` must list gRPC-web proxies.
+
+**A balance doesn't show a transfer that just succeeded.** Balances come from the mirror node, which trails consensus by a few seconds.
+
+**The script finishes but the process doesn't exit.** Call `context.close()`.
 
 ## Examples
 
