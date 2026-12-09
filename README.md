@@ -142,7 +142,7 @@ The [core](./packages/core/README.md) and [mirror](./packages/mirror/README.md) 
 
 ## Documentation
 
-The guides in [`docs/`](docs) cover setup, platforms, configuration, signing, errors and listeners. They are published with the API reference at [hiero-hackers.github.io/hiero-enterprise-js](https://hiero-hackers.github.io/hiero-enterprise-js/), and the `enterprise-js` plugin's skills ship the same guides. To preview the site locally, with Python 3.11 or later:
+The guides in [`docs/`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/docs) cover setup, platforms, configuration, signing, errors and listeners. They are published with the API reference at [hiero-hackers.github.io/hiero-enterprise-js](https://hiero-hackers.github.io/hiero-enterprise-js/), and the `enterprise-js` plugin's skills ship the same guides. To preview the site locally, with Python 3.11 or later:
 
 ```bash
 pip install zensical
