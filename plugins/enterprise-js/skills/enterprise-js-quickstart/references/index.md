@@ -22,6 +22,12 @@ Both wrap the plumbing a production service needs around the [Hiero SDK](https:/
     - [Signing](https://hiero-hackers.github.io/hiero-enterprise-js/core/signing/): the operator key, signers, and other keys per transaction.
     - [Errors](https://hiero-hackers.github.io/hiero-enterprise-js/core/errors/): error codes, network statuses and troubleshooting.
     - [Listeners](https://hiero-hackers.github.io/hiero-enterprise-js/core/listeners/): logging and tracing every transaction.
+- Mirror:
+    - [The client](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/client/): networks, rate limits, retries, new entities, request events.
+    - [Repositories](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/repositories/): which repository answers which question, and filters.
+    - [Pagination](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/pagination/): pages, collecting results, previous pages.
+    - [Amounts and timestamps](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/amounts/): lossless amounts, units, timestamps, topic messages.
+    - [Errors](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/errors/): error codes, missing entities and troubleshooting.
 
 The [API reference](https://hiero-hackers.github.io/hiero-enterprise-js/api/) lists every export, with each method's options, result and errors.
 
