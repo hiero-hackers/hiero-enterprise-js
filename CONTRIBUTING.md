@@ -301,7 +301,8 @@ The repository is a [Claude Code plugin marketplace](https://code.claude.com/doc
 
 | For | Where | Loaded |
 |---|---|---|
-| People building with the packages | `plugins/enterprise-js/`: `skills/<name>/SKILL.md`, `agents/<name>.md`, `evals/<case>/` | after installing the plugin (see the [README](README.md#skills-and-agents)) |
+| People building with the packages | `plugins/enterprise/`: `skills/<name>/SKILL.md`, `agents/<name>.md`, `evals/<case>/` | after installing the plugin (see the [README](README.md#skills-and-agents)) |
+| Anyone building on a Hiero network, with any SDK | `plugins/hiero/`: `skills/<name>/SKILL.md` | after installing the plugin |
 | Contributors to this repository | `.claude/skills/<name>/SKILL.md`, `.claude/agents/<name>.md` | when Claude Code opens the repository |
 
 Nothing under `plugins/` is published to npm.
@@ -317,6 +318,21 @@ Write facts once, as a guide in [`docs/`](docs), which is also the [docs site](h
 
 Code in a guide is checked: every ` ```ts ` block in `docs/` and in each `SKILL.md` must compile on its own, as a module, against the built packages. Declare what a block uses but doesn't create, such as `declare const topics: TopicService;`, and put placeholders in strings. A block that can't compile alone opts out with `<!-- check-code: skip -->` on the line before its fence; keep that rare, so the docs can't drift from the API.
 
+#### Guides for the `hiero` plugin
+
+The `hiero` plugin's guides live in [`docs/hiero/`](docs/hiero/index.md) and describe the network, not these packages, so they follow extra rules:
+
+- **Network facts, not library code.** Explain what the network does in terms of the HAPI protobuf types (`CryptoCreateTransactionBody`, `TokenAssociate`) and the mirror node REST API. A short example in any SDK is fine when it makes a point clearer; mark which SDK it is, and don't use enterprise-core or enterprise-mirror there.
+- **Every number has a source.** Limits, fees, durations and defaults change between releases. Link the line they come from: a consensus node config or source file at a release tag, a protobuf, a HIP, the mirror node OpenAPI spec, or a docs.hedera.com page. Say which release you checked, for example "as of consensus node v0.79.4".
+- **Say what is configurable.** Many limits are network properties (`ledger.*`, `tokens.*`, `consensus.*`) that a private network or Solo can change. Name the property.
+- **The code wins.** When docs.hedera.com and the consensus node code disagree, follow the code and say so.
+- **Lead with the mistake.** Each guide ends with the mistakes people make and the status code each one causes.
+- **Don't copy text.** docs.hedera.com has no license, so use it for facts and link it, but write the guide in your own words. Text from Apache-2.0 projects can be adapted with credit in [NOTICE](NOTICE).
+
+#### Skills copied from other projects
+
+The `hiero-cli` skill is copied from [hiero-ledger/hiero-cli](https://github.com/hiero-ledger/hiero-cli/tree/main/skills) at the release tag in [`plugins/hiero/vendor.json`](plugins/hiero/vendor.json), because it describes that CLI's commands and must match the release users install. It has no `metadata.docs`, so the sync script leaves it alone. Never edit it by hand: move it to another release with `node scripts/vendor-skills.mjs <tag>`. CI runs it with `--check`.
+
 `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
 
 An agent file needs a `name` (lowercase words joined by hyphens) and a `description`; see [subagents](https://code.claude.com/docs/en/sub-agents) for the optional fields.
@@ -330,31 +346,35 @@ node scripts/check-plugins.mjs
 # Copy the docs/ guides into the skills that list them (CI runs it with --check)
 node scripts/sync-skill-docs.mjs
 
+# Check the hiero-cli skill matches its release (a CI step; set GITHUB_TOKEN to avoid rate limits)
+node scripts/vendor-skills.mjs --check
+
 # Type-check the TypeScript blocks in docs/ and the skills (a CI step; build first)
 pnpm run build && node scripts/check-docs-code.mjs
 
 # Claude Code's own checks, warnings included
 claude plugin validate --strict .
-claude plugin validate --strict plugins/enterprise-js
+claude plugin validate --strict plugins/enterprise
+claude plugin validate --strict plugins/hiero
 
-# Load the plugin from your checkout for one session, without installing it
-claude --plugin-dir plugins/enterprise-js
+# Load a plugin from your checkout for one session, without installing it
+claude --plugin-dir plugins/enterprise
 ```
 
-To try the install as a user would, push your branch and add the marketplace from it: `/plugin marketplace add <you>/hiero-enterprise-js#<branch>`, then `/plugin install enterprise-js@hiero-enterprise-js`. Remove it afterwards with `/plugin marketplace remove hiero-enterprise-js`.
+To try the install as a user would, push your branch and add the marketplace from it: `/plugin marketplace add <you>/hiero-enterprise-js#<branch>`, then `/plugin install enterprise@hiero-enterprise-js`. Remove it afterwards with `/plugin marketplace remove hiero-enterprise-js`.
 
 ### Evals
 
-Evals check that the agent loads a skill when it should and does the task right with it. They use [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals): each case is a directory under `plugins/enterprise-js/evals/` with a `prompt.md` (the task, with `max_turns`, `allowed_tools` and other settings in its frontmatter) and one or more `graders/*.md`. Useful grader types:
+Evals check that the agent loads a skill when it should and does the task right with it. They use [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals): each case is a directory under `plugins/enterprise/evals/` with a `prompt.md` (the task, with `max_turns`, `allowed_tools` and other settings in its frontmatter) and one or more `graders/*.md`. Useful grader types:
 
 - `tool_used` with `tool: Skill` and an `input_match` on the skill name: the skill was loaded.
 - `regex` on the reply: an exact import or call is there. It can also read a file the agent wrote (`target: { source: file, path: … }`), but then the case needs `Write` in `allowed_tools` and the run `--allow-tools Write`, so prefer asking for the code in the reply.
 - `llm` with criteria in the body: a judge model checks the reply.
 
-[`quickstart-topic`](plugins/enterprise-js/evals/quickstart-topic) is a complete case. Run the suite, or one case, from the plugin directory:
+[`quickstart-topic`](plugins/enterprise/evals/quickstart-topic) is a complete case. Run the suite, or one case, from the plugin directory:
 
 ```bash
-cd plugins/enterprise-js
+cd plugins/enterprise
 claude plugin eval .                            # every case
 claude plugin eval . --case quickstart-topic    # one case (a glob; repeating --case keeps only the last)
 claude plugin eval . --tag core-setup          # cases with a tag
@@ -364,7 +384,7 @@ Each case runs three times with the plugin and three times without, and reports 
 
 ### Versions
 
-The plugin is versioned in lockstep with the packages: the `version` in `plugins/enterprise-js/.claude-plugin/plugin.json` equals the root `package.json` version, `scripts/check-plugins.mjs` fails otherwise, and the release PR bumps it (see [RELEASE.md](RELEASE.md)). Claude Code compares this version to decide whether an installed plugin has an update, so skill changes reach users with the next release, together with the API they describe. Don't set a version in `marketplace.json`.
+Both plugins are versioned in lockstep with the packages: the `version` in each `plugins/*/.claude-plugin/plugin.json` equals the root `package.json` version, `scripts/check-plugins.mjs` fails otherwise, and the release PR bumps it (see [RELEASE.md](RELEASE.md)). Claude Code compares this version to decide whether an installed plugin has an update, so skill changes reach users with the next release, together with the API they describe. Don't set a version in `marketplace.json`.
 
 ## Feature Requests
 

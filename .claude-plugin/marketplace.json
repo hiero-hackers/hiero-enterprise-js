@@ -1,15 +1,21 @@
 {
     "name": "hiero-enterprise-js",
-    "description": "Skills and agents for building on Hiero networks with @hiero-hackers/enterprise-core and @hiero-hackers/enterprise-mirror",
+    "description": "Skills for building on Hiero networks: the enterprise plugin for @hiero-hackers/enterprise-core and @hiero-hackers/enterprise-mirror, and the hiero plugin for how the network itself works",
     "owner": {
         "name": "Hiero Hackers",
         "url": "https://github.com/hiero-hackers"
     },
     "plugins": [
         {
-            "name": "enterprise-js",
-            "source": "./plugins/enterprise-js",
+            "name": "enterprise",
+            "source": "./plugins/enterprise",
             "description": "Skills and agents for building on Hiero networks with enterprise-core and enterprise-mirror",
+            "category": "development"
+        },
+        {
+            "name": "hiero",
+            "source": "./plugins/hiero",
+            "description": "How a Hiero network works, independent of any SDK: networks, accounts and keys, transactions, fees and statuses, tokens, topics, the mirror node, Solo, the Hiero CLI and building SDKs",
             "category": "development"
         }
     ]

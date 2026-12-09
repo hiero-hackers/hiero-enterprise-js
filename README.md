@@ -142,7 +142,7 @@ The [core](./packages/core/README.md) and [mirror](./packages/mirror/README.md) 
 
 ## Documentation
 
-The guides in [`docs/`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/docs) cover setup, platforms, configuration, signing, errors and listeners. They are published with the API reference at [hiero-hackers.github.io/hiero-enterprise-js](https://hiero-hackers.github.io/hiero-enterprise-js/), and the `enterprise-js` plugin's skills ship the same guides. To preview the site locally, with Python 3.11 or later:
+The guides in [`docs/`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/docs) cover setup, platforms, configuration, signing, errors and listeners. They are published with the API reference at [hiero-hackers.github.io/hiero-enterprise-js](https://hiero-hackers.github.io/hiero-enterprise-js/), and the `enterprise` plugin's skills ship the same guides. To preview the site locally, with Python 3.11 or later:
 
 ```bash
 pip install zensical
@@ -160,11 +160,17 @@ pnpm run docs
 
 ## Skills and agents
 
-This repository is also a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins). Its `enterprise-js` plugin gives an AI coding agent skills for building with both packages. Install it in Claude Code:
+This repository is also a [Claude Code plugin marketplace](https://code.claude.com/docs/en/plugins). It has two plugins:
+
+- **`enterprise`** gives an AI coding agent skills for building with both packages.
+- **`hiero`** teaches it how a Hiero network works, independent of any SDK: networks and endpoints, accounts and keys, transactions, fees and status codes, tokens, topics, the mirror node, Solo and the Hiero CLI. Its guides are the [Hiero network](https://hiero-hackers.github.io/hiero-enterprise-js/hiero/) section of the docs site.
+
+Install them in Claude Code:
 
 ```text
 /plugin marketplace add hiero-hackers/hiero-enterprise-js
-/plugin install enterprise-js@hiero-enterprise-js
+/plugin install enterprise@hiero-enterprise-js
+/plugin install hiero@hiero-enterprise-js
 ```
 
 For other agents, such as Cursor, Codex or Copilot, install the skills with the [`skills`](https://github.com/vercel-labs/skills) CLI:
@@ -173,7 +179,7 @@ For other agents, such as Cursor, Codex or Copilot, install the skills with the 
 npx skills add hiero-hackers/hiero-enterprise-js
 ```
 
-The plugin is versioned with the packages: version 0.6.0 describes the API of the 0.6.0 packages. Claude Code doesn't auto-update plugins from this marketplace unless you turn it on under **Marketplaces** in `/plugin`; otherwise update from `/plugin` after upgrading the packages. [`plugins/enterprise-js`](./plugins/enterprise-js/README.md) lists what the plugin contains.
+Both plugins are versioned with the packages: version 0.6.0 of `enterprise` describes the API of the 0.6.0 packages. Claude Code doesn't auto-update plugins from this marketplace unless you turn it on under **Marketplaces** in `/plugin`; otherwise update from `/plugin` after upgrading the packages. [`plugins/enterprise`](./plugins/enterprise/README.md) and [`plugins/hiero`](./plugins/hiero/README.md) list what each plugin contains.
 
 ## Errors
 

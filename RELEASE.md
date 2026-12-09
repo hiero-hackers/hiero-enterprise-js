@@ -15,7 +15,7 @@ Both packages are versioned **in lockstep**: one version number, one tag. The wo
    pnpm --filter "./packages/*" exec npm pkg set version="$NEW"  # the published packages
    npm pkg set version="$NEW"                                    # repo root
    ```
-   (The private `samples/*` are never published, so leave them alone.) Also set `version` in [`plugins/enterprise-js/.claude-plugin/plugin.json`](./plugins/enterprise-js/.claude-plugin/plugin.json) to the new version: the plugin isn't published, but Claude Code uses its version to offer users the update, and `node scripts/check-plugins.mjs` fails until it matches.
+   (The private `samples/*` are never published, so leave them alone.) Also set `version` in [`plugins/enterprise/.claude-plugin/plugin.json`](./plugins/enterprise/.claude-plugin/plugin.json) and [`plugins/hiero/.claude-plugin/plugin.json`](./plugins/hiero/.claude-plugin/plugin.json) to the new version: the plugins aren't published, but Claude Code uses its version to offer users the update, and `node scripts/check-plugins.mjs` fails until it matches.
 3. Optionally sanity-check what would go out — this rewrites `workspace:*` to real versions and packs, without uploading:
    ```bash
    pnpm install --frozen-lockfile && pnpm -r run build

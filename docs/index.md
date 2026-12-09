@@ -32,4 +32,8 @@ The [API reference](https://hiero-hackers.github.io/hiero-enterprise-js/api/) li
 
 ## For AI coding agents
 
-The repository is a Claude Code plugin marketplace whose skills ship these guides. Install it with `/plugin marketplace add hiero-hackers/hiero-enterprise-js` and `/plugin install enterprise-js@hiero-enterprise-js`, or for other agents with `npx skills add hiero-hackers/hiero-enterprise-js`.
+The repository is a Claude Code plugin marketplace whose skills ship these guides. Install it with `/plugin marketplace add hiero-hackers/hiero-enterprise-js` and `/plugin install enterprise@hiero-enterprise-js`, or for other agents with `npx skills add hiero-hackers/hiero-enterprise-js`.
+
+## How the network works
+
+The [Hiero network](hiero/index.md) section explains the network itself, independent of these packages: networks and endpoints, accounts and keys, transactions, fees and status codes, tokens, topics and the mirror node. Its guides ship in the `hiero` plugin (`/plugin install hiero@hiero-enterprise-js`).
