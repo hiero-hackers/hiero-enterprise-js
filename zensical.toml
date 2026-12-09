@@ -26,6 +26,7 @@ nav = [
     "core/configuration.md",
     "core/lifecycle.md",
     "core/transactions.md",
+    "core/topics.md",
     "core/signing.md",
     "core/errors.md",
     "core/listeners.md",

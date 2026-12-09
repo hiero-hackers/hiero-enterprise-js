@@ -19,6 +19,7 @@ Both wrap the plumbing a production service needs around the [Hiero SDK](https:/
     - [Configuration](https://hiero-hackers.github.io/hiero-enterprise-js/core/configuration/): networks, the operator account, keys, a local Solo network.
     - [Lifecycle](https://hiero-hackers.github.io/hiero-enterprise-js/core/lifecycle/): one context per app, and closing it.
     - [Transactions](https://hiero-hackers.github.io/hiero-enterprise-js/core/transactions/): the services, transaction options and scheduled transactions.
+    - [Topics](https://hiero-hackers.github.io/hiero-enterprise-js/core/topics/): the Consensus Service: topics, messages, fees, subscriptions.
     - [Signing](https://hiero-hackers.github.io/hiero-enterprise-js/core/signing/): the operator key, signers, and other keys per transaction.
     - [Errors](https://hiero-hackers.github.io/hiero-enterprise-js/core/errors/): error codes, network statuses and troubleshooting.
     - [Listeners](https://hiero-hackers.github.io/hiero-enterprise-js/core/listeners/): logging and tracing every transaction.
