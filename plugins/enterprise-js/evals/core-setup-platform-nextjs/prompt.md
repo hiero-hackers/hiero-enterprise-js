@@ -2,7 +2,7 @@
 name: core-setup-platform-nextjs
 description: Adds topic messages to a Next.js app signed by the app's own operator account.
 tags: [core-setup, platforms]
-max_turns: 10
+max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill, WebFetch]
 ---
 

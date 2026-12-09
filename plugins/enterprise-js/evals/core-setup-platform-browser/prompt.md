@@ -2,7 +2,7 @@
 name: core-setup-platform-browser
 description: Plans a Vite single-page app that reads account data and makes payments.
 tags: [core-setup, platforms]
-max_turns: 10
+max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill, WebFetch]
 ---
 

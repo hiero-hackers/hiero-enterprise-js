@@ -2,7 +2,7 @@
 name: core-setup-platform-node
 description: A plain Node.js script, which gets the Node.js setup and no browser or React Native advice.
 tags: [core-setup, platforms]
-max_turns: 10
+max_turns: 15
 allowed_tools: [Read, Glob, Grep, Skill, WebFetch]
 ---
 
