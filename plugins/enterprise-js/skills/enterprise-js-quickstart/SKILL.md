@@ -51,7 +51,7 @@ await topics.submitMessage({ topicId, message: "order 42 shipped" });
 context.close();
 ```
 
-- In browsers and React Native there is no environment: pass a config object, `new HieroContext({ network, operatorId, operatorKey, operatorKeyType })`.
+- In browsers, React Native and the client side of Next.js there is no environment and no place for a private key: use the `enterprise-js-platforms` skill.
 - In a server, create the context and services once at startup and call `context.close()` on shutdown.
 - Services: `AccountService`, `TokenService`, `TopicService`, `FileService`, `ContractService`, `ScheduleService`, `NetworkService`.
 - Never hard-code or log the private key; read it from the environment or a secret store.

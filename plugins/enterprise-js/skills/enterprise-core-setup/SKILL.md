@@ -197,7 +197,7 @@ context.addTransactionListener(logger);
 
 ## Browsers and React Native
 
-Pass a config object, sign through `operatorPublicKey` + `operatorSigner`, and on React Native import `react-native-get-random-values` before anything else. A custom network's `networkNodes` must list gRPC-web proxies, not gRPC ports. See the core README's [Browsers and React Native](https://github.com/hiero-hackers/hiero-enterprise-js/blob/main/packages/core/README.md#browsers-and-react-native) section and the Vite and Expo samples.
+Pass a config object, sign through `operatorPublicKey` + `operatorSigner`, and on React Native import `react-native-get-random-values` before anything else. A custom network's `networkNodes` must list gRPC-web proxies, not gRPC ports. For anything but a Node.js script or server, including Next.js and other frameworks that run code on both sides, use the `enterprise-js-platforms` skill. See also the core README's [Browsers and React Native](https://github.com/hiero-hackers/hiero-enterprise-js/blob/main/packages/core/README.md#browsers-and-react-native) section and the Vite and Expo samples.
 
 ## When something fails
 
