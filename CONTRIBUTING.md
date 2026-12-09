@@ -313,7 +313,7 @@ A skill is a directory with a `SKILL.md`, plus any `references/` files it links 
 - `name`: the directory name, lowercase words joined by hyphens, at most 64 characters.
 - `description`: what the skill does and when to use it, at most 1024 characters. The agent reads only this to decide whether to load the skill, so name the tasks and terms a user would mention.
 
-Keep the body short and point to the package READMEs for detail, so there is less to go stale. A pull request that changes an API a skill teaches updates the skill too. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
+Write facts once, as a guide in [`docs/`](docs), which is also the [docs site](https://hiero-hackers.github.io/hiero-enterprise-js/). A skill ships the guides it needs: list them in its frontmatter as `metadata: { docs: [platforms.md, core/errors.md] }`, and `node scripts/sync-skill-docs.mjs` copies them into the skill's `references/`, where its `SKILL.md` links to them. A link to a guide the skill doesn't ship is rewritten to the guide's page on the docs site. Never edit a copy: edit the guide and run the script, and CI fails when a copy is out of date. The `SKILL.md` itself holds only what routes the agent: which guide to read when, and a short list of rules it must not get wrong. When an agent needs a fact no guide has, add it to a guide, not the skill. A pull request that changes an API a guide covers updates the guide. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
 
 An agent file needs a `name` (lowercase words joined by hyphens) and a `description`; see [subagents](https://code.claude.com/docs/en/sub-agents) for the optional fields.
 
@@ -322,6 +322,9 @@ An agent file needs a `name` (lowercase words joined by hyphens) and a `descript
 ```bash
 # Marketplace entries, plugin versions and every skill's and agent's frontmatter (a CI step)
 node scripts/check-plugins.mjs
+
+# Copy the docs/ guides into the skills that list them (CI runs it with --check)
+node scripts/sync-skill-docs.mjs
 
 # Claude Code's own checks, warnings included
 claude plugin validate --strict .
@@ -346,7 +349,8 @@ Evals check that the agent loads a skill when it should and does the task right 
 ```bash
 cd plugins/enterprise-js
 claude plugin eval .                            # every case
-claude plugin eval . --case quickstart-topic    # one case
+claude plugin eval . --case quickstart-topic    # one case (a glob; repeating --case keeps only the last)
+claude plugin eval . --tag core-setup          # cases with a tag
 ```
 
 Each case runs three times with the plugin and three times without, and reports both scores; a skill earns its place when the first is clearly higher. The runs use your own Claude account, so they cost tokens and are not part of CI. Results land in `evals/results/`, which git ignores. A new skill comes with at least one case.
@@ -414,14 +418,14 @@ Comment on the issue to ask a maintainer to assign it to you before you start.
 
 ### Changelog
 
-[`CHANGELOG.md`](./CHANGELOG.md) records only changes that users of the published packages would notice. If your PR has one, add an entry under `Unreleased` in the same PR:
+[`CHANGELOG.md`](./CHANGELOG.md) records only changes to `@hiero-hackers/enterprise-core` and `@hiero-hackers/enterprise-mirror` that their users would notice. If your PR has one, add an entry under `Unreleased` in the same PR:
 
 - Use the matching section: `Added` (new API), `Changed` (behaviour changes; breaking or surprising ones start with **Behavior change:**), `Deprecated`, `Removed`, `Fixed` or `Security`.
 - Say what changed from the user's side and name the actual APIs. For a fix, say what was wrong before with a concrete case. Cover who is affected, migration steps and changed defaults.
 - Name the package it applies to, for example "Applies to `@hiero-hackers/enterprise-mirror`."
 - End with inline links to the issue and the PR: `[#123](https://github.com/hiero-hackers/hiero-enterprise-js/issues/123) [#130](https://github.com/hiero-hackers/hiero-enterprise-js/pull/130)`.
 
-Test-only changes, CI and tooling tweaks, and dependency bumps don't get an entry, unless they change something contributors work with.
+Docs, the Claude Code plugin and its skills, tests, CI, tooling and dependency bumps don't get an entry.
 
 ### Commit Messages
 

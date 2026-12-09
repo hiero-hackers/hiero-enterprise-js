@@ -4,13 +4,9 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the version is below 1.0.0, a minor release may contain breaking changes; those entries start with **Behavior change:**.
 
-Only changes that users of the published packages would notice are recorded. Test-only changes, CI and tooling tweaks, and dependency bumps are left out, unless they change something contributors work with. All packages are versioned in lockstep, so each entry names the package it applies to.
+Only changes to `@hiero-hackers/enterprise-core` and `@hiero-hackers/enterprise-mirror` that their users would notice are recorded. Docs, the Claude Code plugin and its skills, tests, CI, tooling and dependency bumps are left out. All packages are versioned in lockstep, so each entry names the package it applies to.
 
 ## [Unreleased](https://github.com/hiero-hackers/hiero-enterprise-js/compare/v0.6.0...HEAD)
-
-### Added
-
-- Added a Claude Code plugin marketplace to the repository, with an `enterprise-js` plugin that gives AI coding agents skills for building with the packages: install it with `/plugin marketplace add hiero-hackers/hiero-enterprise-js` and `/plugin install enterprise-js@hiero-enterprise-js`, or, for other agents, `npx skills add hiero-hackers/hiero-enterprise-js`. Its first skill, `enterprise-js-quickstart`, covers choosing and installing a package, configuring a `HieroContext` and sending or reading a first transaction. The plugin is versioned with the packages, so each release's skills describe that release's API. Applies to the `enterprise-js` plugin; the npm packages are unchanged. [#475](https://github.com/hiero-hackers/hiero-enterprise-js/issues/475) [#489](https://github.com/hiero-hackers/hiero-enterprise-js/pull/489)
 
 ## [0.6.0](https://github.com/hiero-hackers/hiero-enterprise-js/compare/v0.5.0...v0.6.0) - 2026-11-30
 

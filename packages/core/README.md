@@ -191,6 +191,10 @@ An app that uses core bundles about 2 MB of JavaScript (350 kB gzipped), nearly 
 
 Every error is a `HieroError` with a `code`: `INPUT_INVALID`, `CONFIG_INVALID`, `NOT_FOUND`, `TIMED_OUT`, `SDK_ERROR`, `RESULT_MAPPING_FAILED` or `UNKNOWN`. Errors from a transaction also carry its `transactionId`; a failed `submitBatch` carries its `innerTransactionIds` too. `sdkStatus` holds the network status, such as `INVALID_SIGNATURE`. An `INPUT_INVALID` error has it too when the network would reject the same input with a specific status, so a 101-byte memo gives `MEMO_TOO_LONG` before anything is sent. See [Errors](../../README.md#errors) for an example.
 
+## Guides
+
+The [guides](https://hiero-hackers.github.io/hiero-enterprise-js/) go further: [configuration](https://hiero-hackers.github.io/hiero-enterprise-js/core/configuration/) and keys, the context's [lifecycle](https://hiero-hackers.github.io/hiero-enterprise-js/core/lifecycle/), [signing](https://hiero-hackers.github.io/hiero-enterprise-js/core/signing/) with other keys or a wallet, [errors](https://hiero-hackers.github.io/hiero-enterprise-js/core/errors/) and troubleshooting, transaction [listeners](https://hiero-hackers.github.io/hiero-enterprise-js/core/listeners/), and [platforms](https://hiero-hackers.github.io/hiero-enterprise-js/platforms/) such as Next.js.
+
 ## Examples
 
 [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for every service.

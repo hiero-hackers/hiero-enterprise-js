@@ -36,3 +36,6 @@ docs/api/
 
 # Claude Code plugin eval runs (claude plugin eval)
 plugins/*/evals/results/
+
+# Docs site build (zensical build)
+site/

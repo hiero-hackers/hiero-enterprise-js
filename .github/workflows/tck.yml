@@ -30,6 +30,10 @@ on:
             - "plugins/**"
             - ".claude-plugin/**"
             - ".claude/**"
+            # Plugin and docs-site tooling, checked in "Build and Test".
+            - "scripts/check-plugins.mjs"
+            - "scripts/sync-skill-docs.mjs"
+            - "zensical.toml"
     push:
         branches:
             - main
