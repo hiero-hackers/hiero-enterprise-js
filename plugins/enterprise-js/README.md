@@ -7,7 +7,8 @@ Skills and agents that teach an AI coding agent to build on Hiero networks with 
 | Skill | Use it to |
 |---|---|
 | [`enterprise-js-quickstart`](skills/enterprise-js-quickstart/SKILL.md) | Pick a package, install it, configure a `HieroContext`, and send or read a first transaction |
-| [`enterprise-core-setup`](skills/enterprise-core-setup/SKILL.md) | Set up core for where the code runs (Node.js, browsers, React Native, Next.js) by the core README: config, keys, signing, errors, listeners, troubleshooting |
+| [`enterprise-core-setup`](skills/enterprise-core-setup/SKILL.md) | Set up core for where the code runs (Node.js, browsers, React Native, Next.js): config, keys, signing, errors, listeners, troubleshooting |
+| [`enterprise-mirror-read`](skills/enterprise-mirror-read/SKILL.md) | Read the mirror node with enterprise-mirror: which repository answers which question, pagination, exact amounts, timestamps, errors, new entities |
 
 Claude Code loads a skill when your request matches its description, or when you call it as `/enterprise-js:<skill>`.
 

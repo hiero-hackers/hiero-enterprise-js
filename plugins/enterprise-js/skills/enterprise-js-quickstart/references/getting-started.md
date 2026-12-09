@@ -72,4 +72,5 @@ console.log(`${account.accountId} holds ${tinybarToHbarExact(account.balance)} â
 
 - [Lifecycle](https://hiero-hackers.github.io/hiero-enterprise-js/core/lifecycle/) before wiring core into a server.
 - [Errors](https://hiero-hackers.github.io/hiero-enterprise-js/core/errors/) before handling failures.
+- [Repositories](https://hiero-hackers.github.io/hiero-enterprise-js/mirror/repositories/) for which mirror call answers which question.
 - [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for every service.

@@ -30,6 +30,13 @@ nav = [
     "core/errors.md",
     "core/listeners.md",
   ] },
+  { "Mirror" = [
+    "mirror/client.md",
+    "mirror/repositories.md",
+    "mirror/pagination.md",
+    "mirror/amounts.md",
+    "mirror/errors.md",
+  ] },
   { "API reference" = "https://hiero-hackers.github.io/hiero-enterprise-js/api/" },
 ]
 

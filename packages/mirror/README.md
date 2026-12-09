@@ -154,10 +154,14 @@ Snapshot endpoints (`/balances`, `/tokens/{id}/balances`) also return the moment
 The mirror node only links forward, so `Page` can't go back. `KeysetPaginator` can: it fetches the previous page by querying before the current first row in reverse order. You give it a `load` function and a `keyOf` that returns the field you page by:
 
 ```ts
-import { KeysetPaginator, TransactionRepository } from "@hiero-hackers/enterprise-mirror";
+import {
+  KeysetPaginator,
+  type TransactionInfo,
+  TransactionRepository,
+} from "@hiero-hackers/enterprise-mirror";
 
 const transactions = new TransactionRepository(mirror);
-const pager = new KeysetPaginator({
+const pager = new KeysetPaginator<TransactionInfo>({
   order: "desc",
   limit: 25,
   keyOf: (t) => t.consensusTimestamp,
