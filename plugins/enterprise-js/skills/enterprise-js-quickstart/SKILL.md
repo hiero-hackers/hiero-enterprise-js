@@ -72,6 +72,8 @@ const account = await new AccountRepository(mirror).findByAccountId("0.0.800");
 
 Core throws `HieroError` and mirror throws `MirrorError`; both carry a `code`. A core `INPUT_INVALID` error was rejected before sending, so no fee was charged.
 
+For configuration beyond this (custom and local Solo networks, signing without a private key, other signers), error handling, listeners and troubleshooting, use the `enterprise-core-setup` skill.
+
 ## Go further
 
 Check the exact options of a method in the package READMEs ([core](https://github.com/hiero-hackers/hiero-enterprise-js/blob/main/packages/core/README.md), [mirror](https://github.com/hiero-hackers/hiero-enterprise-js/blob/main/packages/mirror/README.md)) or in the type declarations under `node_modules/@hiero-hackers/*/dist` rather than guessing. [`samples/examples`](https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/samples/examples) has a runnable script for each service.
