@@ -11,7 +11,9 @@
  *     docs: [platforms.md, core/configuration.md]
  *
  * Each one is copied to the skill's references/ under the same path, so links
- * between the guides keep working. Other files in references/ are removed.
+ * between shipped guides keep working; a link to a guide the skill doesn't
+ * ship points to the docs site instead. Other files in references/ are
+ * removed.
  */
 /* eslint-disable security/detect-non-literal-fs-filename -- every path is under the repository, from a directory listing or a skill's frontmatter */
 import {
@@ -22,10 +24,11 @@ import {
     rmSync,
     writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, posix, relative } from "node:path";
 import { parse } from "yaml";
 
 const check = process.argv.includes("--check");
+const SITE = "https://hiero-hackers.github.io/hiero-enterprise-js/";
 const problems = [];
 
 function listFiles(dir) {
@@ -44,6 +47,29 @@ function docsOf(skillFile) {
     );
 
     return match ? (parse(match[1])?.metadata?.docs ?? []) : [];
+}
+
+// Point a relative link to a guide the skill doesn't ship at its page on the
+// docs site, where core/errors.md#codes is served as core/errors/#codes.
+function rewriteLinks(path, content, docs) {
+    return content.replace(
+        // eslint-disable-next-line security/detect-unsafe-regex -- linear: no nested quantifiers
+        /\]\(([\w./-]+\.md)(#[\w-]+)?\)/g,
+        (link, target, anchor = "") => {
+            const resolved = posix.normalize(
+                posix.join(posix.dirname(path), target),
+            );
+            if (docs.includes(resolved)) {
+                return link;
+            }
+
+            const page = resolved
+                .replace(/(^|\/)index\.md$/, "$1")
+                .replace(/\.md$/, "/");
+
+            return `](${SITE}${page}${anchor})`;
+        },
+    );
 }
 
 function header(path) {
@@ -73,7 +99,9 @@ for (const plugin of readdirSync("plugins")) {
             }
 
             const target = join(refsDir, path);
-            const content = header(path) + readFileSync(source, "utf8");
+            const content =
+                header(path) +
+                rewriteLinks(path, readFileSync(source, "utf8"), docs);
             const current = existsSync(target)
                 ? readFileSync(target, "utf8")
                 : undefined;
