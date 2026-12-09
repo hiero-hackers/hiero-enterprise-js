@@ -1,0 +1,13 @@
+{
+    "name": "hiero",
+    "version": "0.6.0",
+    "description": "Network knowledge for building on Hiero and Hedera, independent of any SDK: accounts, keys and signing, transactions, fees and statuses, tokens, topics, the mirror node, networks, Solo, the Hiero CLI and building SDKs",
+    "author": {
+        "name": "Hiero Hackers",
+        "url": "https://github.com/hiero-hackers"
+    },
+    "homepage": "https://hiero-hackers.github.io/hiero-enterprise-js/hiero/",
+    "repository": "https://github.com/hiero-hackers/hiero-enterprise-js",
+    "license": "Apache-2.0",
+    "keywords": ["hiero", "hedera", "hbar", "hashgraph", "solo", "mirror-node"]
+}

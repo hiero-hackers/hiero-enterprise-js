@@ -1,0 +1,13 @@
+{
+    "name": "enterprise",
+    "version": "0.6.0",
+    "description": "Skills and agents for building on Hiero networks with @hiero-hackers/enterprise-core and @hiero-hackers/enterprise-mirror",
+    "author": {
+        "name": "Hiero Hackers",
+        "url": "https://github.com/hiero-hackers"
+    },
+    "homepage": "https://github.com/hiero-hackers/hiero-enterprise-js/tree/main/plugins/enterprise",
+    "repository": "https://github.com/hiero-hackers/hiero-enterprise-js",
+    "license": "Apache-2.0",
+    "keywords": ["hiero", "hedera", "typescript", "enterprise-js", "sdk"]
+}

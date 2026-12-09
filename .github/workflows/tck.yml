@@ -33,6 +33,7 @@ on:
             # Plugin and docs-site tooling, checked in "Build and Test".
             - "scripts/check-plugins.mjs"
             - "scripts/sync-skill-docs.mjs"
+            - "scripts/vendor-skills.mjs"
             - "scripts/check-docs-code.mjs"
             - "zensical.toml"
     push:

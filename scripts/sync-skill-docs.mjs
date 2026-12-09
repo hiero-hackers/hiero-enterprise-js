@@ -14,6 +14,9 @@
  * between shipped guides keep working; a link to a guide the skill doesn't
  * ship points to the docs site instead. Other files in references/ are
  * removed.
+ *
+ * A skill without metadata.docs is left alone: it is copied from another
+ * project by scripts/vendor-skills.mjs.
  */
 /* eslint-disable security/detect-non-literal-fs-filename -- every path is under the repository, from a directory listing or a skill's frontmatter */
 import {
@@ -89,6 +92,10 @@ for (const plugin of readdirSync("plugins")) {
         }
 
         const docs = docsOf(skillFile);
+        if (docs.length === 0) {
+            continue;
+        }
+
         const refsDir = join(skillsDir, skill, "references");
 
         for (const path of docs) {

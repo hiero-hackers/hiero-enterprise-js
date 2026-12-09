@@ -52,7 +52,7 @@ jobs:
                   fi
 
                   files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
-                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|^scripts/sync-skill-docs\.mjs$|^scripts/check-docs-code\.mjs$|^zensical\.toml$|\.md$' <<< "${files}"; then
+                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|^scripts/sync-skill-docs\.mjs$|^scripts/vendor-skills\.mjs$|^scripts/check-docs-code\.mjs$|^zensical\.toml$|\.md$' <<< "${files}"; then
                       echo "network=true" >> "$GITHUB_OUTPUT"
                   else
                       echo "Only mirror, plugin, docs or Markdown files changed: skipping the Solo jobs."
@@ -108,6 +108,13 @@ jobs:
             # The guides the skills ship are copies of docs/.
             - name: Check skill docs match docs/
               run: node scripts/sync-skill-docs.mjs --check
+
+            # The hiero plugin's hiero-cli skill is a copy of hiero-cli's at
+            # the tag in plugins/hiero/vendor.json.
+            - name: Check vendored skills match their release
+              run: node scripts/vendor-skills.mjs --check
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
 
             - name: Build packages
               run: pnpm run build

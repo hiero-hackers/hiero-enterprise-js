@@ -1,0 +1,25 @@
+Hiero Enterprise JS
+Copyright 2026 Hiero Hackers
+
+This product includes material from the following Apache-2.0 projects.
+
+hiero-agentic-support (https://github.com/hiero-ledger/hiero-agentic-support)
+  The guides in docs/hiero/about/, docs/hiero/tools/solo.md,
+  docs/hiero/tools/hedera-mcp.md and docs/hiero/sdk/ are adapted from its
+  hiero-info, hedera-info, hiero-solo (pull request 6), hedera-mcp and
+  build-hiero-sdk skills, which plugins/hiero/ also adapts. Changes: split into
+  guides with links between them, updated for Solo v0.98 to v0.100, and the
+  Testnet MCP server is no longer registered by the plugin.
+
+hiero-cli (https://github.com/hiero-ledger/hiero-cli)
+  plugins/hiero/skills/hiero-cli/ is copied at the release tag in
+  plugins/hiero/vendor.json. Changes: its frontmatter is rewritten as valid
+  YAML, and a line is added saying where it came from.
+
+hedera-skills (https://github.com/hedera-dev/hedera-skills)
+  plugins/enterprise/skills/enterprise-topics/ is adapted from its
+  hedera-consensus-service skill, rewritten for enterprise-core and
+  enterprise-mirror.
+
+The guides in docs/hiero/network/ are original work. They link to, but don't
+copy, docs.hedera.com.
