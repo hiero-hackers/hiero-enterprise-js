@@ -30,6 +30,8 @@ on:
             - "plugins/**"
             - ".claude-plugin/**"
             - ".claude/**"
+            # Checks the plugins only, in "Build and Test".
+            - "scripts/check-plugins.mjs"
     push:
         branches:
             - main

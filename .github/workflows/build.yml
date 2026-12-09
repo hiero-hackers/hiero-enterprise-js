@@ -52,7 +52,7 @@ jobs:
                   fi
 
                   files=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/files" --paginate --jq '.[].filename')
-                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|\.md$' <<< "${files}"; then
+                  if grep -qvE '^packages/mirror/|^plugins/|^\.claude-plugin/|^\.claude/|^scripts/check-plugins\.mjs$|\.md$' <<< "${files}"; then
                       echo "network=true" >> "$GITHUB_OUTPUT"
                   else
                       echo "Only mirror, plugin or Markdown files changed: skipping the Solo jobs."
