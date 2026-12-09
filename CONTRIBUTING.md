@@ -313,7 +313,11 @@ A skill is a directory with a `SKILL.md`, plus any `references/` files it links 
 - `name`: the directory name, lowercase words joined by hyphens, at most 64 characters.
 - `description`: what the skill does and when to use it, at most 1024 characters. The agent reads only this to decide whether to load the skill, so name the tasks and terms a user would mention.
 
-Write facts once, as a guide in [`docs/`](docs), which is also the [docs site](https://hiero-hackers.github.io/hiero-enterprise-js/). A skill ships the guides it needs: list them in its frontmatter as `metadata: { docs: [platforms.md, core/errors.md] }`, and `node scripts/sync-skill-docs.mjs` copies them into the skill's `references/`, where its `SKILL.md` links to them. A link to a guide the skill doesn't ship is rewritten to the guide's page on the docs site. Never edit a copy: edit the guide and run the script, and CI fails when a copy is out of date. The `SKILL.md` itself holds only what routes the agent: which guide to read when, and a short list of rules it must not get wrong. When an agent needs a fact no guide has, add it to a guide, not the skill. A pull request that changes an API a guide covers updates the guide. `npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
+Write facts once, as a guide in [`docs/`](docs), which is also the [docs site](https://hiero-hackers.github.io/hiero-enterprise-js/). A skill ships the guides it needs: list them in its frontmatter as `metadata: { docs: [platforms.md, core/errors.md] }`, and `node scripts/sync-skill-docs.mjs` copies them into the skill's `references/`, where its `SKILL.md` links to them. A link to a guide the skill doesn't ship is rewritten to the guide's page on the docs site. Never edit a copy: edit the guide and run the script, and CI fails when a copy is out of date. The `SKILL.md` itself holds only what routes the agent: which guide to read when, and a short list of rules it must not get wrong. When an agent needs a fact no guide has, add it to a guide, not the skill. A pull request that changes an API a guide covers updates the guide.
+
+Code in a guide is checked: every ` ```ts ` block in `docs/` and in each `SKILL.md` must compile on its own, as a module, against the built packages. Declare what a block uses but doesn't create, such as `declare const topics: TopicService;`, and put placeholders in strings. A block that can't compile alone opts out with `<!-- check-code: skip -->` on the line before its fence; keep that rare, so the docs can't drift from the API.
+
+`npx skills add` also finds `.claude/skills`, so give contributor skills `metadata: { internal: true }` to keep them out of users' installs.
 
 An agent file needs a `name` (lowercase words joined by hyphens) and a `description`; see [subagents](https://code.claude.com/docs/en/sub-agents) for the optional fields.
 
@@ -325,6 +329,9 @@ node scripts/check-plugins.mjs
 
 # Copy the docs/ guides into the skills that list them (CI runs it with --check)
 node scripts/sync-skill-docs.mjs
+
+# Type-check the TypeScript blocks in docs/ and the skills (a CI step; build first)
+pnpm run build && node scripts/check-docs-code.mjs
 
 # Claude Code's own checks, warnings included
 claude plugin validate --strict .

@@ -39,3 +39,6 @@ plugins/*/evals/results/
 
 # Docs site build (zensical build)
 site/
+
+# Scratch files of scripts/check-docs-code.mjs
+samples/examples/.docs-code/
