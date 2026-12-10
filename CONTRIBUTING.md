@@ -365,20 +365,23 @@ To try the install as a user would, push your branch and add the marketplace fro
 
 ### Evals
 
-Evals check that the agent loads a skill when it should and does the task right with it. They use [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals): each case is a directory under `plugins/enterprise/evals/` with a `prompt.md` (the task, with `max_turns`, `allowed_tools` and other settings in its frontmatter) and one or more `graders/*.md`. Useful grader types:
+Evals check that the agent loads a skill when it should and does the task right with it. They use [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals): each case is a directory under `plugins/<plugin>/evals/` with a `prompt.md` (the task, with `max_turns`, `allowed_tools` and other settings in its frontmatter) and one or more `graders/*.md`. Useful grader types:
 
 - `tool_used` with `tool: Skill` and an `input_match` on the skill name: the skill was loaded.
 - `regex` on the reply: an exact import or call is there. It can also read a file the agent wrote (`target: { source: file, path: … }`), but then the case needs `Write` in `allowed_tools` and the run `--allow-tools Write`, so prefer asking for the code in the reply.
 - `llm` with criteria in the body: a judge model checks the reply.
 
-[`quickstart-topic`](plugins/enterprise/evals/quickstart-topic) is a complete case. Run the suite, or one case, from the plugin directory:
+[`quickstart-topic`](plugins/enterprise/evals/quickstart-topic) is a complete case, and [`near-miss-ethereum`](plugins/hiero/evals/near-miss-ethereum) checks that no skill loads when it shouldn't. Run the suite, or one case, from the plugin directory:
 
 ```bash
 cd plugins/enterprise
 claude plugin eval .                            # every case
 claude plugin eval . --case quickstart-topic    # one case (a glob; repeating --case keeps only the last)
 claude plugin eval . --tag core-setup          # cases with a tag
+claude plugin eval . -j 4                       # four runs at a time
 ```
+
+The `hiero` plugin's cases are in [`plugins/hiero/evals/`](plugins/hiero/evals), tagged with the skill they test, and run the same way from `plugins/hiero`.
 
 Each case runs three times with the plugin and three times without, and reports both scores; a skill earns its place when the first is clearly higher. The runs use your own Claude account, so they cost tokens and are not part of CI. Results land in `evals/results/`, which git ignores. A new skill comes with at least one case.
 
