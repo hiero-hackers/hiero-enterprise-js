@@ -16,7 +16,7 @@
         "@hiero-ledger/sdk": "^2.91.0",
         "expo": "~59.0.1",
         "react": "19.3.1",
-        "react-native": "0.89.0",
+        "react-native": "0.89.1",
         "react-native-get-random-values": "^2.1.0"
     },
     "devDependencies": {
